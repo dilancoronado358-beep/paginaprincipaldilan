@@ -50,14 +50,20 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    // ===== PRODUCTOS DROPDOWN (CLICK SUPPORT FOR TOUCH / ACCESSIBILITY) =====
+    // ===== NAVBAR DROPDOWNS (CLICK SUPPORT FOR TOUCH / ACCESSIBILITY) =====
     document.querySelectorAll('.nav-dropdown').forEach(dropdown => {
         const trigger = dropdown.querySelector('.nav-dropdown-trigger');
         if (!trigger) return;
         trigger.addEventListener('click', e => {
             e.preventDefault();
-            const isOpen = dropdown.classList.toggle('open');
-            trigger.setAttribute('aria-expanded', String(isOpen));
+            const willOpen = !dropdown.classList.contains('open');
+            document.querySelectorAll('.nav-dropdown.open').forEach(other => {
+                other.classList.remove('open');
+                const otherTrigger = other.querySelector('.nav-dropdown-trigger');
+                if (otherTrigger) otherTrigger.setAttribute('aria-expanded', 'false');
+            });
+            dropdown.classList.toggle('open', willOpen);
+            trigger.setAttribute('aria-expanded', String(willOpen));
         });
     });
 
@@ -129,9 +135,109 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
+    // ===== CORPORATE SYSTEM ACCESS MODAL =====
+    initSystemsModal(closeMobileMenu);
+
     // ===== ENSING CORPORATE CHATBOT =====
     initEnsingChatbot();
 });
+
+function initSystemsModal(onBeforeOpen) {
+    const backdrop = document.createElement('div');
+    backdrop.className = 'systems-modal-backdrop';
+    backdrop.id = 'systems-modal-backdrop';
+    backdrop.setAttribute('role', 'dialog');
+    backdrop.setAttribute('aria-modal', 'true');
+    backdrop.setAttribute('aria-label', 'Seleccionar sistema para ingresar');
+    backdrop.innerHTML = `
+        <div class="systems-modal">
+            <div class="systems-modal-header">
+                <div>
+                    <span class="eyebrow" style="margin-bottom: 0.45rem;">Portal de clientes</span>
+                    <h3>Acceder a sistemas Ensing</h3>
+                    <p>Seleccione la plataforma correspondiente a su operación:</p>
+                </div>
+                <button type="button" class="ensing-chat-close" id="systems-modal-close" aria-label="Cerrar selector">×</button>
+            </div>
+            <div class="systems-modal-body">
+                <a href="https://turnero.ensing.lat/" target="_blank" rel="noopener noreferrer" class="system-access-card">
+                    <div class="system-access-left">
+                        <div class="solution-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                                <line x1="12" y1="9" x2="12" y2="17"></line>
+                                <line x1="8" y1="13" x2="16" y2="13"></line>
+                            </svg>
+                        </div>
+                        <div class="system-access-info">
+                            <strong>Turnero para Clínicas</strong>
+                            <span>Gestión de turnos, salas de espera y atención médica</span>
+                        </div>
+                    </div>
+                    <span class="system-access-go">Ingresar ↗</span>
+                </a>
+
+                <a href="https://market.ensing.lat/" target="_blank" rel="noopener noreferrer" class="system-access-card">
+                    <div class="system-access-left">
+                        <div class="solution-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                                <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                                <polyline points="9 22 9 12 15 12 15 22"></polyline>
+                            </svg>
+                        </div>
+                        <div class="system-access-info">
+                            <strong>Sistema para Markets y Minimarkets</strong>
+                            <span>Punto de venta (POS), inventario y cierres de caja</span>
+                        </div>
+                    </div>
+                    <span class="system-access-go">Ingresar ↗</span>
+                </a>
+
+                <a href="https://crm.ensing.lat/" target="_blank" rel="noopener noreferrer" class="system-access-card">
+                    <div class="system-access-left">
+                        <div class="solution-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                                <rect x="3" y="3" width="7" height="7"></rect>
+                                <rect x="14" y="3" width="7" height="7"></rect>
+                                <rect x="14" y="14" width="7" height="7"></rect>
+                                <rect x="3" y="14" width="7" height="7"></rect>
+                            </svg>
+                        </div>
+                        <div class="system-access-info">
+                            <strong>CRM · Aseguradoras, Brokers y Tiendas de Ropa</strong>
+                            <span>Cartera, pólizas, ventas, embudos y atención omnicanal</span>
+                        </div>
+                    </div>
+                    <span class="system-access-go">Ingresar ↗</span>
+                </a>
+            </div>
+        </div>
+    `;
+
+    document.body.appendChild(backdrop);
+
+    const closeModal = () => backdrop.classList.remove('open');
+    const openModal = () => backdrop.classList.add('open');
+
+    backdrop.querySelector('#systems-modal-close').addEventListener('click', closeModal);
+    backdrop.addEventListener('click', e => {
+        if (e.target === backdrop) closeModal();
+    });
+
+    document.addEventListener('keydown', e => {
+        if (e.key === 'Escape' && backdrop.classList.contains('open')) {
+            closeModal();
+        }
+    });
+
+    document.querySelectorAll('[data-open-systems]').forEach(btn => {
+        btn.addEventListener('click', e => {
+            e.preventDefault();
+            if (typeof onBeforeOpen === 'function') onBeforeOpen();
+            openModal();
+        });
+    });
+}
 
 function initEnsingChatbot() {
     const SYMBOL_URL = 'favicon-192x192.png';
@@ -276,6 +382,39 @@ function initEnsingChatbot() {
                     ]
                 };
             }
+        }
+
+        // 0. Direct System Access / Login / Turnero Clínicas / Tienda de Ropa
+        if (/(acceder|ingresar|entrar|login|iniciar sesion|portal|enlace de acceso)/.test(q)) {
+            return {
+                text: `${namePrefix()}seleccione el sistema al que desea ingresar directamente:`,
+                links: [
+                    { label: 'Turnero Clínicas ↗', href: 'https://turnero.ensing.lat/', external: true },
+                    { label: 'Markets y Minimarkets ↗', href: 'https://market.ensing.lat/', external: true },
+                    { label: 'CRM Seguros / Tiendas de Ropa ↗', href: 'https://crm.ensing.lat/', external: true }
+                ]
+            };
+        }
+
+        if (/(turnero|clinica|consultorio|hospital|medico|paciente|turno)/.test(q)) {
+            return {
+                text: `${namePrefix()}contamos con nuestro sistema de Turnero para Clínicas para gestionar turnos, salas de espera y atención de pacientes de forma ordenada. Puede ingresar al portal o agendar una demostración.`,
+                links: [
+                    { label: 'Ingresar a Turnero Clínicas ↗', href: 'https://turnero.ensing.lat/', external: true },
+                    { label: 'Solicitar demostración', href: 'calendario.html' }
+                ]
+            };
+        }
+
+        if (/(tienda de ropa|ropa|boutique|moda|prendas)/.test(q)) {
+            chatState.lastTopic = 'crm';
+            return {
+                text: `${namePrefix()}nuestro CRM también está optimizado para tiendas de ropa y comercios, permitiendo gestionar clientes, pedidos por WhatsApp/Instagram, catálogo comercial y fidelización.`,
+                links: [
+                    { label: 'Ingresar al CRM ↗', href: 'https://crm.ensing.lat/', external: true },
+                    { label: 'Agendar demostración', href: 'calendario.html' }
+                ]
+            };
         }
 
         // 1. Specific sub-topics inside Aseguradoras y Brokers
