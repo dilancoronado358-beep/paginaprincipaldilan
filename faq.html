@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Preguntas Frecuentes | Ensing</title>
+    <meta name="description"
+        content="Respuestas concretas sobre nuestros sistemas para aseguradoras y brokers, minimarkets, cobranza, CRM, tiempos de despliegue y soporte técnico.">
+
+    <!-- Favicons -->
+    <link rel="icon" type="image/png"
+        href="https://res.cloudinary.com/jellvthl/image/upload/v1796088189/ChatGPT_Image_9_ago_2026_08_49_19_p.m._1.png"
+        sizes="any">
+    <link rel="shortcut icon"
+        href="https://res.cloudinary.com/jellvthl/image/upload/v1796088189/ChatGPT_Image_9_ago_2026_08_49_19_p.m._1.png">
+    <link rel="apple-touch-icon"
+        href="https://res.cloudinary.com/jellvthl/image/upload/v1796088189/ChatGPT_Image_9_ago_2026_08_49_19_p.m._1.png">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+    <!-- Navbar -->
+    <nav class="navbar" id="navbar">
+        <div class="container navbar-inner">
+            <a href="index.html" class="logo" aria-label="Ensing Inicio">
+                <img src="https://res.cloudinary.com/jellvthl/image/upload/v1796088183/ChatGPT_Image_9_ago_2026_08_48_30_p.m._1.png"
+                    alt="Ensing" class="logo-img">
+            </a>
+
+            <div class="nav-right">
+                <div class="nav-links">
+                    <div class="nav-dropdown">
+                        <button class="nav-dropdown-trigger" type="button" aria-expanded="false" aria-haspopup="true">
+                            <span>Productos</span>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polyline points="6 9 12 15 18 9"></polyline>
+                            </svg>
+                        </button>
+                        <div class="dropdown-menu" role="menu">
+                            <a href="producto-aseguradoras.html" class="dropdown-item" role="menuitem">
+                                <strong>01 · Aseguradoras y Brokers</strong>
+                                <span>Pólizas, renovaciones, siniestros y comisiones</span>
+                            </a>
+                            <a href="producto-minimarkets.html" class="dropdown-item" role="menuitem">
+                                <strong>02 · Minimarkets y Markets</strong>
+                                <span>Punto de venta (POS), inventario y cierres de caja</span>
+                            </a>
+                            <a href="producto-cobranza.html" class="dropdown-item" role="menuitem">
+                                <strong>03 · Gestión de Cobranza</strong>
+                                <span>Cartera vencida, acuerdos y avisos multicanal</span>
+                            </a>
+                            <a href="producto-crm.html" class="dropdown-item" role="menuitem">
+                                <strong>04 · CRM Corporativo</strong>
+                                <span>Pipeline comercial, chatbots y analítica</span>
+                            </a>
+                        </div>
+                    </div>
+                    <a href="sectores.html">Sectores</a>
+                    <a href="arquitectura.html">Arquitectura</a>
+                    <a href="gobernanza.html">Gobernanza</a>
+                    <a href="metodologia.html">Metodología</a>
+                    <a href="faq.html" class="active">FAQ</a>
+                </div>
+
+                <div class="nav-buttons">
+                    <a href="calendario.html" class="btn btn-primary">Solicitar demostración</a>
+                </div>
+            </div>
+
+            <button class="hamburger" id="hamburger" aria-label="Abrir menú de navegación" aria-expanded="false">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Mobile Menu -->
+    <div class="mobile-menu" id="mobile-menu">
+        <span class="mobile-group-label">Productos</span>
+        <div class="mobile-sublinks">
+            <a href="producto-aseguradoras.html" class="mobile-sublink">01 · Aseguradoras y Brokers</a>
+            <a href="producto-minimarkets.html" class="mobile-sublink">02 · Minimarkets y Markets</a>
+            <a href="producto-cobranza.html" class="mobile-sublink">03 · Gestión de Cobranza</a>
+            <a href="producto-crm.html" class="mobile-sublink">04 · CRM Corporativo</a>
+        </div>
+        <a href="sectores.html" class="mobile-link">Sectores</a>
+        <a href="arquitectura.html" class="mobile-link">Arquitectura</a>
+        <a href="gobernanza.html" class="mobile-link">Gobernanza</a>
+        <a href="metodologia.html" class="mobile-link">Metodología</a>
+        <a href="faq.html" class="mobile-link active">Preguntas frecuentes</a>
+        <div class="mobile-menu-actions">
+            <a href="calendario.html" class="btn btn-primary">Solicitar demostración</a>
+        </div>
+    </div>
+
+    <!-- Page Hero -->
+    <header class="page-hero">
+        <div class="container">
+            <span class="eyebrow">05 // Información clave</span>
+            <h1>Preguntas frecuentes</h1>
+            <p>Respuestas concretas sobre alcance por industria, tiempos de despliegue, integraciones y soporte técnico
+                corporativo.</p>
+        </div>
+    </header>
+
+    <!-- FAQ Section -->
+    <main class="section">
+        <div class="container faq-layout">
+            <div class="section-header fade-in" style="margin-bottom: 0;">
+                <span class="eyebrow">Consultas habituales</span>
+                <h2 class="section-title">Resolvemos sus dudas operativas</h2>
+                <p class="section-subtitle">
+                    Si requiere una revisión específica para su industria o arquitectura interna, puede agendar una
+                    sesión directa con nuestro equipo.
+                </p>
+            </div>
+
+            <div class="faq-list fade-in">
+                <div class="faq-item open">
+                    <button class="faq-question" type="button">
+                        <span>¿Qué sistemas empresariales ofrece Ensing?</span>
+                        <span class="faq-icon">+</span>
+                    </button>
+                    <div class="faq-answer">
+                        <p>Ofrecemos sistemas especializados para aseguradoras y brokers, sistemas de gestión y punto de
+                            venta (POS) para minimarkets y markets, sistemas automatizados de cobranza, y nuestra
+                            plataforma corporativa de CRM y automatización comercial.</p>
+                    </div>
+                </div>
+                <div class="faq-item">
+                    <button class="faq-question" type="button">
+                        <span>¿Cómo apoya la plataforma a aseguradoras y brokers?</span>
+                        <span class="faq-icon">+</span>
+                    </button>
+                    <div class="faq-answer">
+                        <p>Permite centralizar asegurados, pólizas, vigencias, anexos, siniestros y comisiones, además
+                            de automatizar avisos de renovación y seguimiento comercial por WhatsApp y correo
+                            electrónico.</p>
+                    </div>
+                </div>
+                <div class="faq-item">
+                    <button class="faq-question" type="button">
+                        <span>¿Qué abarca la solución para minimarkets, markets y cobranza?</span>
+                        <span class="faq-icon">+</span>
+                    </button>
+                    <div class="faq-answer">
+                        <p>Para minimarkets y markets incluye punto de venta (POS), control de inventario, alertas de
+                            stock mínimo, cierres de caja, proveedores y reportes de rentabilidad. En cobranza permite
+                            gestionar cartera preventiva y vencida, recordatorios automáticos multicanal, acuerdos de
+                            pago y reportes de recuperación.</p>
+                    </div>
+                </div>
+                <div class="faq-item">
+                    <button class="faq-question" type="button">
+                        <span>¿Se requiere personal técnico interno para la implementación?</span>
+                        <span class="faq-icon">+</span>
+                    </button>
+                    <div class="faq-answer">
+                        <p>No es indispensable. Nuestro equipo acompaña el diagnóstico, la configuración inicial, las
+                            integraciones y la capacitación formal de su personal operativo y gerencial.</p>
+                    </div>
+                </div>
+                <div class="faq-item">
+                    <button class="faq-question" type="button">
+                        <span>¿Pueden integrarse los sistemas con WhatsApp, Meta u otras herramientas?</span>
+                        <span class="faq-icon">+</span>
+                    </button>
+                    <div class="faq-answer">
+                        <p>Sí. Contamos con conectores nativos para WhatsApp Business, Meta (Facebook e Instagram),
+                            Google Workspace, Calendly y conectividad abierta mediante API REST y webhooks.</p>
+                    </div>
+                </div>
+                <div class="faq-item">
+                    <button class="faq-question" type="button">
+                        <span>¿El soporte técnico se brinda en español?</span>
+                        <span class="faq-icon">+</span>
+                    </button>
+                    <div class="faq-answer">
+                        <p>Sí. Todo nuestro equipo de implementación y soporte opera en español, con atención directa
+                            para consultas operativas y técnicas.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Executive CTA -->
+    <section class="section section-alt">
+        <div class="container">
+            <div class="cta-box fade-in">
+                <div class="cta-inner">
+                    <span class="eyebrow">Atención directa</span>
+                    <h2>¿Tiene consultas adicionales sobre su proyecto?</h2>
+                    <p>Programe una sesión ejecutiva de 30 minutos o comuníquese directamente con nuestro equipo de
+                        soporte.</p>
+                    <div class="cta-actions">
+                        <a href="calendario.html" class="btn btn-primary btn-large">
+                            <span>Solicitar demostración</span>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <line x1="5" y1="12" x2="19" y2="12"></line>
+                                <polyline points="12 5 19 12 12 19"></polyline>
+                            </svg>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="site-footer">
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-brand">
+                    <img src="https://res.cloudinary.com/jellvthl/image/upload/v1796088183/ChatGPT_Image_9_ago_2026_08_48_30_p.m._1.png"
+                        alt="Ensing" class="logo-img">
+                    <p>Infraestructura tecnológica empresarial para aseguradoras y brokers, minimarkets y markets,
+                        gestión de cobranza y CRM corporativo.</p>
+                </div>
+
+                <div class="footer-col">
+                    <h4>Apartados</h4>
+                    <ul>
+                        <li><a href="sectores.html">Sectores</a></li>
+                        <li><a href="arquitectura.html">Arquitectura</a></li>
+                        <li><a href="gobernanza.html">Gobernanza</a></li>
+                        <li><a href="metodologia.html">Metodología</a></li>
+                        <li><a href="faq.html">Preguntas frecuentes</a></li>
+                    </ul>
+                </div>
+
+                <div class="footer-col">
+                    <h4>Legal</h4>
+                    <ul>
+                        <li><a href="privacidad.html">Política de Privacidad</a></li>
+                        <li><a href="terminos.html">Términos de Servicio</a></li>
+                    </ul>
+                </div>
+
+                <div class="footer-col">
+                    <h4>Contacto</h4>
+                    <ul>
+                        <li><a href="calendario.html">Solicitar demostración</a></li>
+                        <li><a href="https://wa.me/593969930639" target="_blank" rel="noopener noreferrer">Soporte
+                                WhatsApp</a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="footer-bottom">
+                <span>© 2026 Ensing. Todos los derechos reservados.</span>
+                <span>Sistemas Empresariales · Seguros · Retail · Cobranza · CRM</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Cookie Banner -->
+    <div id="cookie-banner" class="cookie-banner" role="dialog" aria-label="Aviso de cookies">
+        <div class="cookie-content">
+            <p>Utilizamos cookies para mejorar el rendimiento y la experiencia de navegación. Al continuar, acepta
+                nuestra <a href="privacidad.html">Política de Privacidad</a>.</p>
+            <button id="cookie-accept" type="button" class="btn btn-primary">Aceptar</button>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>

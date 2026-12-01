@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gobernanza, Seguridad y Continuidad | Ensing</title>
+    <meta name="description"
+        content="Estándares de seguridad, control granular de permisos, auditoría operativa y especificaciones técnicas de la infraestructura Ensing.">
+
+    <!-- Favicons -->
+    <link rel="icon" type="image/png"
+        href="https://res.cloudinary.com/jellvthl/image/upload/v1796088189/ChatGPT_Image_9_ago_2026_08_49_19_p.m._1.png"
+        sizes="any">
+    <link rel="shortcut icon"
+        href="https://res.cloudinary.com/jellvthl/image/upload/v1796088189/ChatGPT_Image_9_ago_2026_08_49_19_p.m._1.png">
+    <link rel="apple-touch-icon"
+        href="https://res.cloudinary.com/jellvthl/image/upload/v1796088189/ChatGPT_Image_9_ago_2026_08_49_19_p.m._1.png">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+    <!-- Navbar -->
+    <nav class="navbar" id="navbar">
+        <div class="container navbar-inner">
+            <a href="index.html" class="logo" aria-label="Ensing Inicio">
+                <img src="https://res.cloudinary.com/jellvthl/image/upload/v1796088183/ChatGPT_Image_9_ago_2026_08_48_30_p.m._1.png"
+                    alt="Ensing" class="logo-img">
+            </a>
+
+            <div class="nav-right">
+                <div class="nav-links">
+                    <div class="nav-dropdown">
+                        <button class="nav-dropdown-trigger" type="button" aria-expanded="false" aria-haspopup="true">
+                            <span>Productos</span>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polyline points="6 9 12 15 18 9"></polyline>
+                            </svg>
+                        </button>
+                        <div class="dropdown-menu" role="menu">
+                            <a href="producto-aseguradoras.html" class="dropdown-item" role="menuitem">
+                                <strong>01 · Aseguradoras y Brokers</strong>
+                                <span>Pólizas, renovaciones, siniestros y comisiones</span>
+                            </a>
+                            <a href="producto-minimarkets.html" class="dropdown-item" role="menuitem">
+                                <strong>02 · Minimarkets y Markets</strong>
+                                <span>Punto de venta (POS), inventario y cierres de caja</span>
+                            </a>
+                            <a href="producto-cobranza.html" class="dropdown-item" role="menuitem">
+                                <strong>03 · Gestión de Cobranza</strong>
+                                <span>Cartera vencida, acuerdos y avisos multicanal</span>
+                            </a>
+                            <a href="producto-crm.html" class="dropdown-item" role="menuitem">
+                                <strong>04 · CRM Corporativo</strong>
+                                <span>Pipeline comercial, chatbots y analítica</span>
+                            </a>
+                        </div>
+                    </div>
+                    <a href="sectores.html">Sectores</a>
+                    <a href="arquitectura.html">Arquitectura</a>
+                    <a href="gobernanza.html" class="active">Gobernanza</a>
+                    <a href="metodologia.html">Metodología</a>
+                    <a href="faq.html">FAQ</a>
+                </div>
+
+                <div class="nav-buttons">
+                    <a href="calendario.html" class="btn btn-primary">Solicitar demostración</a>
+                </div>
+            </div>
+
+            <button class="hamburger" id="hamburger" aria-label="Abrir menú de navegación" aria-expanded="false">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Mobile Menu -->
+    <div class="mobile-menu" id="mobile-menu">
+        <span class="mobile-group-label">Productos</span>
+        <div class="mobile-sublinks">
+            <a href="producto-aseguradoras.html" class="mobile-sublink">01 · Aseguradoras y Brokers</a>
+            <a href="producto-minimarkets.html" class="mobile-sublink">02 · Minimarkets y Markets</a>
+            <a href="producto-cobranza.html" class="mobile-sublink">03 · Gestión de Cobranza</a>
+            <a href="producto-crm.html" class="mobile-sublink">04 · CRM Corporativo</a>
+        </div>
+        <a href="sectores.html" class="mobile-link">Sectores</a>
+        <a href="arquitectura.html" class="mobile-link">Arquitectura</a>
+        <a href="gobernanza.html" class="mobile-link active">Gobernanza</a>
+        <a href="metodologia.html" class="mobile-link">Metodología</a>
+        <a href="faq.html" class="mobile-link">Preguntas frecuentes</a>
+        <div class="mobile-menu-actions">
+            <a href="calendario.html" class="btn btn-primary">Solicitar demostración</a>
+        </div>
+    </div>
+
+    <!-- Page Hero -->
+    <header class="page-hero">
+        <div class="container">
+            <span class="eyebrow">03 // Gobernanza y continuidad</span>
+            <h1>Seguridad, control y cumplimiento para dirección y auditoría</h1>
+            <p>Estándares operativos diseñados para proteger la información corporativa, auditar cada gestión y
+                asegurar la continuidad de sus operaciones críticas.</p>
+        </div>
+    </header>
+
+    <!-- Enterprise Guarantees Strip -->
+    <section class="trust-strip" aria-label="Estándares corporativos">
+        <div class="container">
+            <div class="trust-grid">
+                <div class="trust-badge">
+                    <div class="trust-badge-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                        </svg>
+                    </div>
+                    <div>
+                        <strong>Seguridad y Cifrado</strong>
+                        <span>Protección integral de datos</span>
+                    </div>
+                </div>
+                <div class="trust-badge">
+                    <div class="trust-badge-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                            <path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"></path>
+                        </svg>
+                    </div>
+                    <div>
+                        <strong>Continuidad en la Nube</strong>
+                        <span>Respaldos automatizados</span>
+                    </div>
+                </div>
+                <div class="trust-badge">
+                    <div class="trust-badge-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                            <circle cx="9" cy="7" r="4"></circle>
+                            <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                            <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                        </svg>
+                    </div>
+                    <div>
+                        <strong>Roles y Auditoría</strong>
+                        <span>Permisos por cargo y sucursal</span>
+                    </div>
+                </div>
+                <div class="trust-badge">
+                    <div class="trust-badge-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                            <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>
+                        </svg>
+                    </div>
+                    <div>
+                        <strong>Soporte Especializado</strong>
+                        <span>Atención directa en español</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Governance & Specs -->
+    <main class="section">
+        <div class="container governance-grid">
+            <div class="fade-in">
+                <span class="eyebrow">Principios de gobierno</span>
+                <h2 class="section-title">Control verificable en cada nivel de su organización</h2>
+                <p class="section-subtitle">
+                    Cada implementación contempla gobierno de accesos, resguardo de información y soporte técnico
+                    directo para operar sin interrupciones.
+                </p>
+
+                <ul class="governance-points">
+                    <li>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="20 6 9 17 4 12"></polyline>
+                        </svg>
+                        <div>
+                            <strong>Control granular de permisos</strong>
+                            <span>Defina perfiles diferenciados para gerencia, brokers, cajeros, gestores de cobranza y
+                                asesores comerciales.</span>
+                        </div>
+                    </li>
+                    <li>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="20 6 9 17 4 12"></polyline>
+                        </svg>
+                        <div>
+                            <strong>Historial auditable de operaciones</strong>
+                            <span>Registro cronológico de cambios en pólizas, movimientos de caja, gestiones de cobro y
+                                etapas de negociación.</span>
+                        </div>
+                    </li>
+                    <li>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="20 6 9 17 4 12"></polyline>
+                        </svg>
+                        <div>
+                            <strong>Arquitectura preparada para crecimiento</strong>
+                            <span>Escale de una sucursal o equipo inicial a operaciones multi-sucursal sin migrar de
+                                plataforma.</span>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="specs-table fade-in" aria-label="Especificaciones técnicas y operativas">
+                <div class="specs-header">
+                    <span>ESPECIFICACIONES DE PLATAFORMA</span>
+                    <span>ESTÁNDAR B2B</span>
+                </div>
+                <div class="spec-row">
+                    <div class="spec-key">Modalidad</div>
+                    <div class="spec-val">Infraestructura cloud con acceso web seguro multidispositivo</div>
+                </div>
+                <div class="spec-row">
+                    <div class="spec-key">Seguridad</div>
+                    <div class="spec-val">Cifrado SSL/TLS en tránsito y respaldos automáticos periódicos</div>
+                </div>
+                <div class="spec-row">
+                    <div class="spec-key">Control de acceso</div>
+                    <div class="spec-val">Roles jerárquicos, segmentación por sucursal y bitácora de actividad</div>
+                </div>
+                <div class="spec-row">
+                    <div class="spec-key">Integraciones</div>
+                    <div class="spec-val">WhatsApp Business, Meta, Google Workspace, Calendly, POS y API REST</div>
+                </div>
+                <div class="spec-row">
+                    <div class="spec-key">Implementación</div>
+                    <div class="spec-val">Despliegue guiado por fases con capacitación al equipo operativo</div>
+                </div>
+                <div class="spec-row">
+                    <div class="spec-key">Soporte</div>
+                    <div class="spec-val">Atención técnica y acompañamiento directo en español</div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Executive CTA -->
+    <section class="section section-alt">
+        <div class="container">
+            <div class="cta-box fade-in">
+                <div class="cta-inner">
+                    <span class="eyebrow">Revisión de cumplimiento</span>
+                    <h2>¿Requiere una evaluación técnica con su equipo de TI o gerencia?</h2>
+                    <p>Programe una sesión ejecutiva para revisar estándares de seguridad, roles y arquitectura de
+                        despliegue.</p>
+                    <div class="cta-actions">
+                        <a href="calendario.html" class="btn btn-primary btn-large">
+                            <span>Solicitar demostración</span>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <line x1="5" y1="12" x2="19" y2="12"></line>
+                                <polyline points="12 5 19 12 12 19"></polyline>
+                            </svg>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="site-footer">
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-brand">
+                    <img src="https://res.cloudinary.com/jellvthl/image/upload/v1796088183/ChatGPT_Image_9_ago_2026_08_48_30_p.m._1.png"
+                        alt="Ensing" class="logo-img">
+                    <p>Infraestructura tecnológica empresarial para aseguradoras y brokers, minimarkets y markets,
+                        gestión de cobranza y CRM corporativo.</p>
+                </div>
+
+                <div class="footer-col">
+                    <h4>Apartados</h4>
+                    <ul>
+                        <li><a href="sectores.html">Sectores</a></li>
+                        <li><a href="arquitectura.html">Arquitectura</a></li>
+                        <li><a href="gobernanza.html">Gobernanza</a></li>
+                        <li><a href="metodologia.html">Metodología</a></li>
+                        <li><a href="faq.html">Preguntas frecuentes</a></li>
+                    </ul>
+                </div>
+
+                <div class="footer-col">
+                    <h4>Legal</h4>
+                    <ul>
+                        <li><a href="privacidad.html">Política de Privacidad</a></li>
+                        <li><a href="terminos.html">Términos de Servicio</a></li>
+                    </ul>
+                </div>
+
+                <div class="footer-col">
+                    <h4>Contacto</h4>
+                    <ul>
+                        <li><a href="calendario.html">Solicitar demostración</a></li>
+                        <li><a href="https://wa.me/593969930639" target="_blank" rel="noopener noreferrer">Soporte
+                                WhatsApp</a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="footer-bottom">
+                <span>© 2026 Ensing. Todos los derechos reservados.</span>
+                <span>Sistemas Empresariales · Seguros · Retail · Cobranza · CRM</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Cookie Banner -->
+    <div id="cookie-banner" class="cookie-banner" role="dialog" aria-label="Aviso de cookies">
+        <div class="cookie-content">
+            <p>Utilizamos cookies para mejorar el rendimiento y la experiencia de navegación. Al continuar, acepta
+                nuestra <a href="privacidad.html">Política de Privacidad</a>.</p>
+            <button id="cookie-accept" type="button" class="btn btn-primary">Aceptar</button>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>
