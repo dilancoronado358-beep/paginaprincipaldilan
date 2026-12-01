@@ -134,7 +134,7 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 function initEnsingChatbot() {
-    const SYMBOL_URL = 'https://res.cloudinary.com/jellvthl/image/upload/v1796088189/ChatGPT_Image_9_ago_2026_08_49_19_p.m._1.png';
+    const SYMBOL_URL = 'favicon-192x192.png';
 
     const chatState = {
         userName: null,
