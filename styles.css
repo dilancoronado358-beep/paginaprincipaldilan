@@ -2327,17 +2327,17 @@ img {
 }
 
 /* ==========================================================================
-   Cookie Consent Banner
+   Institutional Cookie & Data Governance Banner
    ========================================================================== */
 
 .cookie-banner {
     position: fixed;
-    bottom: 1.25rem;
-    left: 1.25rem;
-    right: 1.25rem;
-    z-index: 200;
+    bottom: 1.5rem;
+    left: 1.75rem;
+    right: 6.25rem;
+    z-index: 210;
     transform: translateY(200%);
-    transition: transform 0.35s ease;
+    transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1);
     pointer-events: none;
 }
 
@@ -2347,27 +2347,115 @@ img {
 }
 
 .cookie-content {
-    max-width: 920px;
+    max-width: 960px;
     margin: 0 auto;
-    background-color: var(--bg-surface-elevated);
+    background-color: rgba(14, 14, 14, 0.96);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
     border: 1px solid var(--border-strong);
-    border-radius: var(--radius-sm);
-    padding: 1rem 1.5rem;
+    border-left: 2px solid var(--accent);
+    border-radius: var(--radius-xs);
+    padding: 1.15rem 1.5rem;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 1.5rem;
-    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+    gap: 1.75rem;
+    box-shadow: 0 22px 54px rgba(0, 0, 0, 0.72);
+}
+
+.cookie-info {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+}
+
+.cookie-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-family: var(--mono);
+    font-size: 0.68rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--accent);
+}
+
+.cookie-kicker svg {
+    width: 13px;
+    height: 13px;
+    flex-shrink: 0;
+}
+
+.cookie-title {
+    font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+    font-size: 0.92rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    letter-spacing: -0.01em;
 }
 
 .cookie-content p {
-    font-size: 0.86rem;
+    font-size: 0.82rem;
+    line-height: 1.55;
     color: var(--text-secondary);
 }
 
 .cookie-content a {
+    color: var(--text-primary);
+    border-bottom: 1px solid var(--accent-border);
+    transition: color var(--transition), border-color var(--transition);
+}
+
+.cookie-content a:hover {
     color: var(--accent);
-    text-decoration: underline;
+    border-bottom-color: var(--accent);
+}
+
+.cookie-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    padding-left: 1.5rem;
+    border-left: 1px solid var(--border-subtle);
+    flex-shrink: 0;
+}
+
+.btn-cookie-secondary,
+.btn-cookie-primary {
+    padding: 0.58rem 1.05rem;
+    border-radius: var(--radius-xs);
+    font-family: 'Inter', sans-serif;
+    font-size: 0.8rem;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color var(--transition), border-color var(--transition), color var(--transition);
+}
+
+.btn-cookie-secondary {
+    background-color: transparent;
+    border: 1px solid var(--border-strong);
+    color: var(--text-secondary);
+}
+
+.btn-cookie-secondary:hover {
+    background-color: rgba(255, 255, 255, 0.04);
+    border-color: var(--text-primary);
+    color: var(--text-primary);
+}
+
+.btn-cookie-primary {
+    background-color: var(--accent);
+    border: 1px solid var(--accent);
+    color: #111111;
+    font-weight: 600;
+}
+
+.btn-cookie-primary:hover {
+    background-color: var(--accent-hover);
+    border-color: var(--accent-hover);
 }
 
 /* ==========================================================================
@@ -2552,9 +2640,31 @@ img {
         text-align: center;
     }
 
+    .cookie-banner {
+        left: 1rem;
+        right: 1rem;
+        bottom: 5.5rem;
+    }
+
     .cookie-content {
         flex-direction: column;
-        text-align: center;
+        align-items: flex-start;
+        text-align: left;
         gap: 1rem;
+        padding: 1.15rem;
+    }
+
+    .cookie-actions {
+        width: 100%;
+        padding-left: 0;
+        padding-top: 0.85rem;
+        border-left: none;
+        border-top: 1px solid var(--border-subtle);
+    }
+
+    .btn-cookie-secondary,
+    .btn-cookie-primary {
+        flex: 1;
+        text-align: center;
     }
 }

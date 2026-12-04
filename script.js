@@ -111,19 +111,32 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    // ===== COOKIE CONSENT BANNER =====
+    // ===== INSTITUTIONAL COOKIE GOVERNANCE BANNER =====
     const cookieBanner = document.getElementById('cookie-banner');
-    const acceptBtn = document.getElementById('cookie-accept');
 
-    if (cookieBanner && !localStorage.getItem('cookiesAccepted')) {
-        setTimeout(() => {
-            cookieBanner.classList.add('visible');
-        }, 700);
-    }
+    if (cookieBanner) {
+        cookieBanner.innerHTML = `
+            <div class="cookie-content">
+                <div class="cookie-info">
+                    <span class="cookie-kicker">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                        </svg>
+                        <span>Gobernanza de datos y privacidad</span>
+                    </span>
+                    <strong class="cookie-title">Aviso sobre Uso de Cookies Corporativas</strong>
+                    <p>Empleamos cookies técnicas esenciales y de medición operativa para garantizar la seguridad de sesión, la estabilidad del servicio y el cumplimiento normativo. Consulte nuestra <a href="privacidad.html">Política de Privacidad</a> y <a href="terminos.html">Términos de Servicio</a>.</p>
+                </div>
+                <div class="cookie-actions">
+                    <button id="cookie-essential" type="button" class="btn-cookie-secondary">Solo esenciales</button>
+                    <button id="cookie-accept" type="button" class="btn-cookie-primary">Aceptar y continuar</button>
+                </div>
+            </div>
+        `;
 
-    if (acceptBtn && cookieBanner) {
-        acceptBtn.addEventListener('click', () => {
-            localStorage.setItem('cookiesAccepted', 'true');
+        const dismissCookies = level => {
+            localStorage.setItem('cookiesAccepted', level);
             cookieBanner.classList.remove('visible');
             cookieBanner.addEventListener(
                 'transitionend',
@@ -132,7 +145,20 @@ document.addEventListener('DOMContentLoaded', () => {
                 },
                 { once: true }
             );
-        });
+        };
+
+        if (!localStorage.getItem('cookiesAccepted')) {
+            setTimeout(() => {
+                cookieBanner.classList.add('visible');
+            }, 650);
+        } else {
+            cookieBanner.style.display = 'none';
+        }
+
+        const acceptBtn = document.getElementById('cookie-accept');
+        const essentialBtn = document.getElementById('cookie-essential');
+        if (acceptBtn) acceptBtn.addEventListener('click', () => dismissCookies('all'));
+        if (essentialBtn) essentialBtn.addEventListener('click', () => dismissCookies('essential'));
     }
 
     // ===== CORPORATE SYSTEM ACCESS MODAL =====
@@ -239,12 +265,19 @@ function initSystemsModal(onBeforeOpen) {
     });
 }
 
+/* ==========================================================================
+   ENSING CONVERSATIONAL NLU ENGINE (Multi-Intent + Context + Synonym Expansion)
+   ========================================================================== */
+
 function initEnsingChatbot() {
     const SYMBOL_URL = 'favicon-192x192.png';
+    const WA_PHONE_DISPLAY = '+593 99 043 0890';
+    const WA_URL = 'https://wa.me/593990430890?text=Hola%20quiero%20sacar%20una%20cita';
 
     const chatState = {
         userName: null,
         lastTopic: null,
+        lastIntentId: null,
         turns: 0
     };
 
@@ -254,21 +287,44 @@ function initEnsingChatbot() {
     const TOPIC_META = {
         seguros: {
             label: 'Aseguradoras y Brokers',
-            href: 'producto-aseguradoras.html'
+            href: 'producto-aseguradoras.html',
+            portal: 'https://crm.ensing.lat/',
+            shortDesc: 'gestión de pólizas, vigencias, renovaciones automáticas, siniestros y comisiones'
         },
         minimarket: {
             label: 'Minimarkets y Markets',
-            href: 'producto-minimarkets.html'
+            href: 'producto-minimarkets.html',
+            portal: 'https://market.ensing.lat/',
+            shortDesc: 'punto de venta (POS) multi-caja, control de inventario en tiempo real, facturación y cierres de caja'
         },
         cobranza: {
             label: 'Gestión de Cobranza',
-            href: 'producto-cobranza.html'
+            href: 'producto-cobranza.html',
+            portal: 'https://crm.ensing.lat/',
+            shortDesc: 'control de cartera preventiva y vencida, avisos multicanal por WhatsApp/correo y acuerdos de pago'
         },
         crm: {
             label: 'CRM Corporativo',
-            href: 'producto-crm.html'
+            href: 'producto-crm.html',
+            portal: 'https://crm.ensing.lat/',
+            shortDesc: 'pipeline de ventas, bandeja omnicanal, chatbots 24/7, email marketing y analítica comercial'
+        },
+        clinica: {
+            label: 'Turnero para Clínicas',
+            href: 'calendario.html',
+            portal: 'https://turnero.ensing.lat/',
+            shortDesc: 'gestión ordenada de turnos, salas de espera, recepción y llamado de pacientes por especialidad'
+        },
+        ropa: {
+            label: 'CRM para Tiendas de Ropa y Boutiques',
+            href: 'producto-crm.html',
+            portal: 'https://crm.ensing.lat/',
+            shortDesc: 'atención de pedidos por WhatsApp e Instagram, historial de clientes, catálogo comercial y fidelización'
         }
     };
+
+    const WA_BUTTON = { label: 'Sacar cita por WhatsApp ↗', href: WA_URL, external: true };
+    const CAL_BUTTON = { label: 'Calendario en línea →', href: 'calendario.html' };
 
     // Circular Launcher Button
     const launcher = document.createElement('button');
@@ -300,15 +356,16 @@ function initEnsingChatbot() {
         </div>
         <div class="ensing-chat-messages" id="ensing-chat-messages"></div>
         <div class="ensing-chat-quick" id="ensing-chat-quick">
-            <button type="button" class="chat-chip" data-query="Aseguradoras y Brokers">Aseguradoras y Brokers</button>
-            <button type="button" class="chat-chip" data-query="Minimarkets y Markets">Minimarkets y Markets</button>
+            <button type="button" class="chat-chip" data-query="Aseguradoras y Brokers">Seguros y Brokers</button>
+            <button type="button" class="chat-chip" data-query="Minimarkets y Markets">Minimarkets</button>
+            <button type="button" class="chat-chip" data-query="Turnero para clínicas">Clínicas</button>
+            <button type="button" class="chat-chip" data-query="Tiendas de ropa">Tiendas de Ropa</button>
             <button type="button" class="chat-chip" data-query="Gestión de Cobranza">Cobranza</button>
-            <button type="button" class="chat-chip" data-query="CRM Corporativo">CRM</button>
-            <button type="button" class="chat-chip" data-query="Quiero agendar una demostración">Agendar demo</button>
+            <button type="button" class="chat-chip" data-query="Contacto por WhatsApp">WhatsApp</button>
         </div>
         <form class="ensing-chat-form" id="ensing-chat-form">
             <input type="text" class="ensing-chat-input" id="ensing-chat-input"
-                placeholder="Escriba su consulta aquí..." autocomplete="off" required>
+                placeholder="Escriba cualquier pregunta aquí..." autocomplete="off" required>
             <button type="submit" class="ensing-chat-send">Enviar</button>
         </form>
     `;
@@ -349,355 +406,819 @@ function initEnsingChatbot() {
         return msg;
     };
 
-    const normalize = str =>
-        str
+    // Deep normalizer: accents, repeated letters, chat shorthand, typos & synonyms
+    const normalize = str => {
+        let s = str
             .toLowerCase()
             .normalize('NFD')
             .replace(/[\u0300-\u036f]/g, '')
+            .replace(/[¿?¡!.,;:()"\[\]]/g, ' ')
+            .replace(/([a-z])\1{2,}/g, '$1$1') // holaaa -> holaa -> normalized below
+            .replace(/\s+/g, ' ')
             .trim();
 
+        const replacements = [
+            [/\bhol+a+\b/g, 'hola'],
+            [/\bsi+\b/g, 'si'],
+            [/\b(xq|xk|pq|porq)\b/g, 'porque'],
+            [/\b(q|ke|k)\b/g, 'que'],
+            [/\b(wsp|wasap|whatsap|whasap|whats|wa|watsap)\b/g, 'whatsapp'],
+            [/\b(telf|tlf|tel|cel|celu|nro|num)\b/g, 'telefono'],
+            [/\b(info|informacion)\b/g, 'informacion'],
+            [/\b(cmr)\b/g, 'crm'],
+            [/\b(pdv)\b/g, 'pos'],
+            [/\b(mini\s*market|minimarker|micromercado|micro\s*mercado|abarrotes|despensa|comisariato|supermercado|tienda\s+de\s+barrio|viveres)\b/g, 'minimarket'],
+            [/\b(corredora|corredor|productor\s+de\s+seguros|agente\s+de\s+seguros|agencia\s+de\s+seguros|brokers?)\b/g, 'broker'],
+            [/\b(consultorio|centro\s+medico|policlinico|hospital|dispensario|odontolog\w*|dental|dentista|laboratorio\s+clinico)\b/g, 'clinica'],
+            [/\b(tinda|tienda\s+de\s+ropa|almacen\s+de\s+ropa|boutique|moda|indumentaria|calzado|zapateria|prendas)\b/g, 'ropa'],
+            [/\b(porfa|pls|plis|xfavor|xfa)\b/g, 'por favor'],
+            [/\b(cuanto\s+vale|que\s+vale|a\s+como|que\s+precio|que\s+costo)\b/g, 'cuanto cuesta']
+        ];
+
+        replacements.forEach(([regex, rep]) => {
+            s = s.replace(regex, rep);
+        });
+
+        return s.trim();
+    };
+
     const extractName = raw => {
-        const match = raw.match(/(?:me llamo|mi nombre es|soy)\s+([A-ZÁÉÍÓÚÑa-záéíóúñ]{2,20})/i);
+        const match = raw.match(/(?:me llamo|mi nombre es|mi nombre|soy|le saluda|te saluda|habla)\s+([A-ZÁÉÍÓÚÑa-záéíóúñ]{2,20})/i);
         if (!match) return null;
         const candidate = match[1];
-        const blacklist = ['de', 'un', 'una', 'el', 'la', 'cliente', 'gerente', 'dueno', 'dueño', 'asesor', 'broker', 'nuevo', 'nueva', 'interesado', 'interesada'];
-        if (blacklist.includes(normalize(candidate))) return null;
+        const norm = candidate.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+        const blacklist = [
+            'de', 'del', 'un', 'una', 'el', 'la', 'los', 'las', 'cliente', 'gerente', 'dueno',
+            'asesor', 'broker', 'nuevo', 'nueva', 'interesado', 'interesada', 'doctor', 'doctora',
+            'medico', 'contador', 'contadora', 'administrador', 'propietario', 'socio', 'ecuador', 'quito', 'guayaquil'
+        ];
+        if (blacklist.includes(norm)) return null;
         return candidate.charAt(0).toUpperCase() + candidate.slice(1).toLowerCase();
     };
 
-    const getBotReply = rawText => {
-        const q = normalize(rawText);
-        chatState.turns += 1;
+    const detectTopicInQuery = q => {
+        if (/(turnero|clinica|paciente|sala de espera|especialidad medica|cita medica|turno medico)/.test(q)) return 'clinica';
+        if (/(ropa|talla|coleccion|vestido|camisa|pantalon)/.test(q)) return 'ropa';
+        if (/(aseguradora|seguro|broker|poliza|siniestro|renovacion|endoso|anexo|prima|ramo|asegurado)/.test(q)) return 'seguros';
+        if (/(minimarket|market|pos|punto de venta|arqueo|kardex|merma|codigo de barras|balanza|cajero|abarrote)/.test(q)) return 'minimarket';
+        if (/(cobranza|cobro|cobrar|cartera|mora|moroso|deuda|deudor|acuerdo de pago|promesa de pago|recuperacion|cuentas por cobrar)/.test(q)) return 'cobranza';
+        if (/(crm|lead|prospecto|embudo|funnel|pipeline|omnicanal|email marketing|landing)/.test(q)) return 'crm';
+        return null;
+    };
 
-        // Detect and remember user's name
-        const detectedName = extractName(rawText);
-        if (detectedName) {
-            chatState.userName = detectedName;
-            if (q.split(/\s+/).length <= 5 && !/(seguro|broker|minimarket|market|cobranza|crm|precio|demo)/.test(q)) {
-                return {
-                    text: `Mucho gusto, ${chatState.userName}. Cuénteme, ¿qué tipo de empresa o proceso desea optimizar hoy? Trabajamos con aseguradoras y brokers, minimarkets/markets, cobranza y CRM corporativo.`,
-                    links: [
-                        { label: 'Explorar Sectores →', href: 'sectores.html' },
-                        { label: 'Agendar demostración', href: 'calendario.html' }
-                    ]
-                };
-            }
-        }
-
-        // 0. Direct System Access / Login / Turnero Clínicas / Tienda de Ropa
-        if (/(acceder|ingresar|entrar|login|iniciar sesion|portal|enlace de acceso)/.test(q)) {
-            return {
-                text: `${namePrefix()}seleccione el sistema al que desea ingresar directamente:`,
+    // Weighted Knowledge Base: Each rule scores points based on matching terms and phrases
+    const INTENTS = [
+        // --- PORTAL & LOGIN ACCESS ---
+        {
+            id: 'login_access',
+            patterns: [
+                [/\b(acceder|ingresar|entrar|login|iniciar sesion|abrir sistema|portal de clientes|link de acceso|enlace del sistema|mi cuenta)\b/, 12],
+                [/\b(donde entro|donde ingreso|como ingreso|como accedo)\b/, 14]
+            ],
+            reply: () => ({
+                text: `${namePrefix()}aquí tiene los enlaces directos para ingresar a nuestras plataformas en línea:`,
                 links: [
                     { label: 'Turnero Clínicas ↗', href: 'https://turnero.ensing.lat/', external: true },
                     { label: 'Markets y Minimarkets ↗', href: 'https://market.ensing.lat/', external: true },
                     { label: 'CRM Seguros / Tiendas de Ropa ↗', href: 'https://crm.ensing.lat/', external: true }
                 ]
-            };
-        }
+            })
+        },
+        {
+            id: 'password_support',
+            patterns: [
+                [/\b(olvide mi contrasena|clave|no puedo entrar|no puedo ingresar|usuario bloqueado|error al entrar|recuperar contrasena|resetear)\b/, 16]
+            ],
+            reply: () => ({
+                text: `${namePrefix()}si ya es cliente de Ensing y requiere restablecer su contraseña o asistencia con su usuario, escríbanos ahora mismo a soporte técnico por WhatsApp al ${WA_PHONE_DISPLAY} y le ayudamos de inmediato.`,
+                links: [
+                    { label: `Soporte WhatsApp ${WA_PHONE_DISPLAY} ↗`, href: WA_URL, external: true }
+                ]
+            })
+        },
 
-        if (/(turnero|clinica|consultorio|hospital|medico|paciente|turno)/.test(q)) {
-            return {
-                text: `${namePrefix()}contamos con nuestro sistema de Turnero para Clínicas para gestionar turnos, salas de espera y atención de pacientes de forma ordenada. Puede ingresar al portal o agendar una demostración.`,
+        // --- DIRECT WHATSAPP & APPOINTMENT BOOKING ---
+        {
+            id: 'whatsapp_contact',
+            patterns: [
+                [/\b(numero de whatsapp|su whatsapp|tu whatsapp|contacto por whatsapp|escribir por whatsapp|hablar por whatsapp|chat de whatsapp|pasa tu numero|dame tu numero|cual es su numero|a que numero)\b/, 18],
+                [/\b(hablar con un asesor|hablar con alguien|atencion humana|ejecutivo comercial|asesor humano|persona real|comunicarme con ustedes|contactarlos|contactarme)\b/, 15],
+                [/\b(whatsapp)\b/, 6],
+                [/\b(telefono|contacto|llamar|escribir)\b/, 6]
+            ],
+            exclude: /\b(integrar whatsapp|integracion con whatsapp|conectar whatsapp|api de whatsapp|bandeja)\b/,
+            reply: () => ({
+                text: `${namePrefix()}puede escribirnos directamente por WhatsApp al ${WA_PHONE_DISPLAY}. Al pulsar el botón de abajo se abrirá el chat listo con el mensaje para sacar su cita con un especialista en español:`,
+                links: [WA_BUTTON, CAL_BUTTON]
+            })
+        },
+        {
+            id: 'schedule_appointment',
+            patterns: [
+                [/\b(sacar una cita|sacar cita|agendar cita|agendar una demostracion|agendar demo|solicitar demostracion|quiero una demo|reservar cita|programar reunion|videollamada|reunion por zoom|google meet|ver el sistema en vivo)\b/, 17],
+                [/\b(agendar|demostracion|demo|cita|reunion|calendario)\b/, 9]
+            ],
+            reply: () => {
+                const topicNote = chatState.lastTopic ? ` para revisar ${TOPIC_META[chatState.lastTopic].label}` : '';
+                return {
+                    text: `${namePrefix()}con mucho gusto. Puede sacar su cita${topicNote} escribiéndonos directo por WhatsApp al ${WA_PHONE_DISPLAY} o eligiendo el día y hora en nuestro calendario en línea (sesión de 30 minutos):`,
+                    links: [WA_BUTTON, CAL_BUTTON]
+                };
+            }
+        },
+
+        // --- TURNERO PARA CLÍNICAS ---
+        {
+            id: 'clinicas_tv_voz',
+            topic: 'clinica',
+            patterns: [
+                [/\b(pantalla|pantallas|televisor|tv|smart tv|voz|altavoz|llamado por voz|ticket impreso|impresora de turnos|kiosco|totem|ventanilla|consultorios)\b/, 16]
+            ],
+            reply: () => ({
+                text: `${namePrefix()}el Turnero para Clínicas permite proyectar los turnos en pantallas o Smart TV en su sala de espera con alerta visual y sonora, gestionar múltiples consultorios o ventanillas y medir tiempos de espera en recepción.`,
                 links: [
                     { label: 'Ingresar a Turnero Clínicas ↗', href: 'https://turnero.ensing.lat/', external: true },
-                    { label: 'Solicitar demostración', href: 'calendario.html' }
+                    WA_BUTTON
                 ]
-            };
-        }
+            })
+        },
+        {
+            id: 'clinicas_turnero',
+            topic: 'clinica',
+            patterns: [
+                [/\b(turnero|clinica|sala de espera|llamado de pacientes|turnos medicos|atencion de pacientes|pantalla de turnos|recepcion medica)\b/, 14],
+                [/\b(medicos|doctores|pacientes|especialidades|historia|consulta medica)\b/, 9]
+            ],
+            reply: q => {
+                if (/(precio|cuanto cuesta|costo|plan|mensual|cotiz)/.test(q)) {
+                    return {
+                        text: `${namePrefix()}el Turnero para Clínicas se cotiza según el número de consultorios/ventanillas y sedes médicas. Puede escribirnos por WhatsApp al ${WA_PHONE_DISPLAY} para recibir su cotización y una demostración rápida.`,
+                        links: [
+                            WA_BUTTON,
+                            { label: 'Ver portal Turnero ↗', href: 'https://turnero.ensing.lat/', external: true }
+                        ]
+                    };
+                }
+                return {
+                    text: `${namePrefix()}nuestro sistema de Turnero para Clínicas organiza la recepción, emisión de turnos por especialidad o prioridad, pantallas de llamado en sala de espera y métricas de tiempos de atención para clínicas, consultorios, centros odontológicos y laboratorios.`,
+                    links: [
+                        { label: 'Ingresar a Turnero Clínicas ↗', href: 'https://turnero.ensing.lat/', external: true },
+                        WA_BUTTON,
+                        CAL_BUTTON
+                    ]
+                };
+            }
+        },
 
-        if (/(tienda de ropa|ropa|boutique|moda|prendas)/.test(q)) {
-            chatState.lastTopic = 'crm';
-            return {
-                text: `${namePrefix()}nuestro CRM también está optimizado para tiendas de ropa y comercios, permitiendo gestionar clientes, pedidos por WhatsApp/Instagram, catálogo comercial y fidelización.`,
+        // --- TIENDAS DE ROPA & BOUTIQUES ---
+        {
+            id: 'ropa_envios_catalogo',
+            topic: 'ropa',
+            patterns: [
+                [/\b(envios|domicilio|servientrega|courier|motorizado|catalogo|instagram shopping|pedidos por instagram|separados|abonos)\b/, 15]
+            ],
+            reply: () => ({
+                text: `${namePrefix()}en Tiendas de Ropa y Boutiques puede gestionar pedidos recibidos por Instagram y WhatsApp, controlar abonos/separados, coordinar estados de envío a domicilio y enviar campañas a clientas frecuentes cuando llega nueva mercadería.`,
                 links: [
                     { label: 'Ingresar al CRM ↗', href: 'https://crm.ensing.lat/', external: true },
-                    { label: 'Agendar demostración', href: 'calendario.html' }
+                    WA_BUTTON
                 ]
-            };
-        }
+            })
+        },
+        {
+            id: 'tiendas_ropa',
+            topic: 'ropa',
+            patterns: [
+                [/\b(ropa|talla|colores|coleccion|vestidos|camisas|calzado|zapatos|accesorios|moda)\b/, 14]
+            ],
+            reply: q => {
+                if (/(precio|cuanto cuesta|costo|plan|cotiz)/.test(q)) {
+                    return {
+                        text: `${namePrefix()}nuestro CRM para Tiendas de Ropa y Boutiques se adapta a la cantidad de asesores y locales que maneje. Escríbanos al ${WA_PHONE_DISPLAY} para darle una cotización exacta y mostrarle el sistema en vivo.`,
+                        links: [WA_BUTTON, { label: 'Ingresar al CRM ↗', href: 'https://crm.ensing.lat/', external: true }]
+                    };
+                }
+                return {
+                    text: `${namePrefix()}para Tiendas de Ropa, Boutiques y Calzado ofrecemos nuestro CRM comercial omnicanal: centraliza mensajes de WhatsApp, Instagram y Facebook, registra pedidos, historial de compras por cliente, campañas de nuevas colecciones y fidelización.`,
+                    links: [
+                        { label: 'Ingresar al CRM ↗', href: 'https://crm.ensing.lat/', external: true },
+                        { label: 'Ver detalle CRM →', href: 'producto-crm.html' },
+                        WA_BUTTON
+                    ]
+                };
+            }
+        },
 
-        // 1. Specific sub-topics inside Aseguradoras y Brokers
-        if (/(siniestro|reclamo|indemnizacion)/.test(q)) {
-            chatState.lastTopic = 'seguros';
-            return {
-                text: `${namePrefix()}en el módulo de Aseguradoras y Brokers puede registrar y dar seguimiento a cada siniestro por estado, responsable, documentación adjunta y tiempos de respuesta (SLA), manteniendo informado al asegurado en todo momento.`,
+        // --- ASEGURADORAS Y BROKERS (SUB-INTENTS + GENERAL) ---
+        {
+            id: 'seguros_siniestros',
+            topic: 'seguros',
+            patterns: [
+                [/\b(siniestro|siniestros|reclamo|reclamos|indemnizacion|choque|asistencia|liquidacion de siniestro|taller)\b/, 15]
+            ],
+            reply: () => ({
+                text: `${namePrefix()}en el módulo de Aseguradoras y Brokers puede abrir y controlar cada siniestro paso a paso: documentos adjuntos, aseguradora, estado del trámite, alertas de SLA y notificaciones automáticas al asegurado.`,
                 links: [
                     { label: 'Ver sistema Seguros →', href: 'producto-aseguradoras.html' },
-                    { label: 'Solicitar demo', href: 'calendario.html' }
+                    WA_BUTTON
                 ]
-            };
-        }
-
-        if (/(renovacion|vence|vencimiento|vigencia|poliza|anexo|endoso|comision)/.test(q)) {
-            chatState.lastTopic = 'seguros';
-            return {
-                text: `${namePrefix()}el sistema gestiona el ciclo completo de pólizas, vigencias, anexos y comisiones por productor. Además envía alertas automáticas de renovación a 30, 15 y 5 días por WhatsApp y correo para evitar fugas de cartera.`,
+            })
+        },
+        {
+            id: 'seguros_polizas_renovaciones',
+            topic: 'seguros',
+            patterns: [
+                [/\b(poliza|polizas|renovacion|renovaciones|vencimiento de poliza|endoso|endosos|anexo|anexos|prima|comisiones de seguros|ramo|ramos|asegurados)\b/, 15]
+            ],
+            reply: () => ({
+                text: `${namePrefix()}el sistema administra pólizas multirramo (vehículos, salud, vida, fianzas, incendio, responsabilidad civil), anexos, vigencias y comisiones por broker o subagente. Además dispara avisos automáticos a 30, 15 y 5 días antes de cada renovación por WhatsApp y correo.`,
                 links: [
                     { label: 'Ver Aseguradoras y Brokers →', href: 'producto-aseguradoras.html' },
-                    { label: 'Agendar demostración', href: 'calendario.html' }
+                    { label: 'Ingresar al CRM Seguros ↗', href: 'https://crm.ensing.lat/', external: true },
+                    WA_BUTTON
                 ]
-            };
-        }
+            })
+        },
+        {
+            id: 'seguros_general',
+            topic: 'seguros',
+            patterns: [
+                [/\b(aseguradora|aseguradoras|seguro|seguros|broker)\b/, 12]
+            ],
+            reply: q => {
+                if (/(precio|cuanto cuesta|costo|plan|cotiz)/.test(q)) {
+                    return {
+                        text: `${namePrefix()}la inversión del sistema para Aseguradoras y Brokers depende del número de ejecutivos/productores y módulos requeridos. Escríbanos al ${WA_PHONE_DISPLAY} para sacar una cita y cotizarlo a medida.`,
+                        links: [WA_BUTTON, { label: 'Ver sistema Seguros →', href: 'producto-aseguradoras.html' }]
+                    };
+                }
+                return {
+                    text: `${namePrefix()}nuestro sistema para Aseguradoras y Brokers centraliza cartera de clientes, pólizas, renovaciones automáticas (+94% de retención), siniestros, comisiones y atención omnicanal en un solo entorno.`,
+                    links: [
+                        { label: 'Ver Aseguradoras y Brokers →', href: 'producto-aseguradoras.html' },
+                        { label: 'Ingresar al CRM ↗', href: 'https://crm.ensing.lat/', external: true },
+                        WA_BUTTON
+                    ]
+                };
+            }
+        },
 
-        if (/(aseguradora|seguro|broker|corredor|corredora|ramo)/.test(q)) {
-            chatState.lastTopic = 'seguros';
-            return {
-                text: `${namePrefix()}nuestro sistema para Aseguradoras y Brokers centraliza asegurados, pólizas, renovaciones automáticas, siniestros y comisiones. Está diseñado para corredores y empresas de seguros que buscan retención superior al 94% y trazabilidad total.`,
-                links: [
-                    { label: 'Abrir hoja Seguros →', href: 'producto-aseguradoras.html' },
-                    { label: 'Agendar demo de 30 min', href: 'calendario.html' }
-                ]
-            };
-        }
-
-        // 2. Specific sub-topics inside Minimarkets y Markets
-        if (/(factur|sri|comprobante|boleta|ticket|iva|impuesto)/.test(q)) {
-            chatState.lastTopic = 'minimarket';
-            return {
-                text: `${namePrefix()}el sistema para Minimarkets y Markets permite emisión ágil de comprobantes desde el punto de venta (POS), sincronizado automáticamente con el inventario y el arqueo de caja de cada turno.`,
+        // --- MINIMARKETS Y MARKETS (SUB-INTENTS + GENERAL) ---
+        {
+            id: 'minimarket_pagos_promos_fiado',
+            topic: 'minimarket',
+            patterns: [
+                [/\b(deuna|payphone|qr|transferencia en caja|pagos mixtos|fiado|credito directo|cuenta corriente|por mayor|mayorista y minorista|combos|promociones|descuentos en caja|etiquetas)\b/, 16]
+            ],
+            reply: () => ({
+                text: `${namePrefix()}el sistema de Markets y Minimarkets soporta cobros mixtos (efectivo, tarjeta, transferencia, Deuna/QR), precios al por menor y por mayor, promociones/combos y control de cuentas por cobrar (crédito a clientes) sin descuadrar su caja.`,
                 links: [
                     { label: 'Ver Minimarkets y Markets →', href: 'producto-minimarkets.html' },
-                    { label: 'Solicitar demo', href: 'calendario.html' }
+                    { label: 'Ingresar a Market ↗', href: 'https://market.ensing.lat/', external: true },
+                    WA_BUTTON
                 ]
-            };
-        }
-
-        if (/(inventario|stock|kardex|merma|proveedor|bodega|producto|codigo de barras|lector)/.test(q)) {
-            chatState.lastTopic = 'minimarket';
-            return {
-                text: `${namePrefix()}con nuestro módulo de Minimarkets y Markets cada venta descuenta inventario en tiempo real, genera alertas de stock mínimo por SKU, controla compras a proveedores y reduce mermas.`,
+            })
+        },
+        {
+            id: 'multi_sucursal_empleados',
+            patterns: [
+                [/\b(varias sucursales|multiples sucursales|varios locales|franquicia|cadenas|transferencia entre bodegas|bodegas|control de empleados|vendedores|cajeros|comisiones de vendedores|turnos de trabajo)\b/, 15]
+            ],
+            reply: () => ({
+                text: `${namePrefix()}sí, nuestras plataformas son multi-sucursal y multi-usuario: puede controlar varios locales o bodegas desde una sola cuenta gerencial, auditar qué hizo cada empleado/cajero y medir ventas o comisiones individuales.`,
+                links: [
+                    { label: 'Ver Gobernanza y Roles →', href: 'gobernanza.html' },
+                    WA_BUTTON
+                ]
+            })
+        },
+        {
+            id: 'minimarket_facturacion_sri',
+            topic: 'minimarket',
+            patterns: [
+                [/\b(sri|facturacion electronica|factura electronica|comprobantes electronicos|firma electronica|ruc|consumidor final|nota de credito|retencion|iva)\b/, 16]
+            ],
+            reply: () => ({
+                text: `${namePrefix()}sí, nuestro sistema para Markets y Minimarkets agiliza la emisión de facturas y comprobantes en caja (con datos o consumidor final), descontando inventario automáticamente y cuadrando cada turno sin doble digitación.`,
                 links: [
                     { label: 'Ver Minimarkets y Markets →', href: 'producto-minimarkets.html' },
-                    { label: 'Agendar demostración', href: 'calendario.html' }
+                    { label: 'Ingresar a Sistema Market ↗', href: 'https://market.ensing.lat/', external: true },
+                    WA_BUTTON
                 ]
-            };
-        }
-
-        if (/(minimarket|market|tienda|pos|punto de venta|caja|arqueo|retail|supermercado|despensa|local|sucursal)/.test(q)) {
-            chatState.lastTopic = 'minimarket';
-            return {
-                text: `${namePrefix()}el sistema para Minimarkets y Markets integra punto de venta (POS) multi-caja, control de inventario en tiempo real, facturación, compras a proveedores y cierres de caja auditables, tanto para un local como para cadenas con varias sucursales.`,
+            })
+        },
+        {
+            id: 'minimarket_inventario_caja',
+            topic: 'minimarket',
+            patterns: [
+                [/\b(inventario|stock|kardex|merma|mermas|caducidad|lote|fecha de vencimiento|codigo de barras|lector|balanza|impresora termica|gaveta|arqueo|cierre de caja|cajero|proveedores)\b/, 14]
+            ],
+            reply: () => ({
+                text: `${namePrefix()}el módulo de Minimarkets controla inventario en tiempo real por código de barras o peso, alerta productos con stock bajo o próximos a caducar, registra compras a proveedores y realiza arqueos/cierres de caja exactos en efectivo, tarjeta y transferencia.`,
                 links: [
-                    { label: 'Abrir hoja Minimarkets →', href: 'producto-minimarkets.html' },
-                    { label: 'Agendar demo', href: 'calendario.html' }
+                    { label: 'Ver Minimarkets y Markets →', href: 'producto-minimarkets.html' },
+                    WA_BUTTON
                 ]
-            };
-        }
+            })
+        },
+        {
+            id: 'minimarket_general',
+            topic: 'minimarket',
+            patterns: [
+                [/\b(minimarket|market|markets|pos|punto de venta|retail|caja registradora)\b/, 12]
+            ],
+            reply: q => {
+                if (/(precio|cuanto cuesta|costo|plan|cotiz)/.test(q)) {
+                    return {
+                        text: `${namePrefix()}el sistema para Markets y Minimarkets se cotiza según el número de cajas y locales que opere. Escríbanos al ${WA_PHONE_DISPLAY} para sacar una cita de demostración y entregarle su cotización.`,
+                        links: [WA_BUTTON, { label: 'Ver Minimarkets →', href: 'producto-minimarkets.html' }]
+                    };
+                }
+                return {
+                    text: `${namePrefix()}nuestro sistema para Markets y Minimarkets incluye Punto de Venta (POS) rápido, control de inventario y stock mínimo, compras a proveedores, facturación, cierres de turno y reportes de ganancia real para uno o varios locales.`,
+                    links: [
+                        { label: 'Ver Minimarkets y Markets →', href: 'producto-minimarkets.html' },
+                        { label: 'Ingresar a Market ↗', href: 'https://market.ensing.lat/', external: true },
+                        WA_BUTTON
+                    ]
+                };
+            }
+        },
 
-        // 3. Gestión de Cobranza
-        if (/(cobranza|cobro|cobrar|cartera|mora|moroso|deuda|deudor|cuota|acuerdo de pago|promesa|recuperacion|cuentas por cobrar)/.test(q)) {
-            chatState.lastTopic = 'cobranza';
-            return {
-                text: `${namePrefix()}nuestro sistema de Gestión de Cobranza automatiza recordatorios preventivos y de mora por WhatsApp y correo, segmenta la cartera por antigüedad (0–30, 31–60, +60 días), registra acuerdos de pago auditables y mide la efectividad por gestor.`,
+        // --- GESTIÓN DE COBRANZA ---
+        {
+            id: 'cobranza_general',
+            topic: 'cobranza',
+            patterns: [
+                [/\b(cobranza|cobranzas|cobro|cobrar|cartera vencida|mora|morosos|deudores|cuentas por cobrar|acuerdos de pago|promesas de pago|recuperacion de cartera|recordatorio de pago)\b/, 14]
+            ],
+            reply: q => {
+                if (/(precio|cuanto cuesta|costo|plan|cotiz)/.test(q)) {
+                    return {
+                        text: `${namePrefix()}el sistema de Gestión de Cobranza se dimensiona según el volumen de cartera y número de gestores. Puede sacar una cita por WhatsApp al ${WA_PHONE_DISPLAY} para evaluarlo y cotizarlo sin compromiso.`,
+                        links: [WA_BUTTON, { label: 'Ver sistema Cobranza →', href: 'producto-cobranza.html' }]
+                    };
+                }
+                return {
+                    text: `${namePrefix()}nuestro sistema de Gestión de Cobranza automatiza avisos preventivos y de mora por WhatsApp y correo, clasifica cartera por tramos (0–30, 31–60, +60 días), registra promesas de pago auditables y eleva la recuperación oportuna en más de un 38%.`,
+                    links: [
+                        { label: 'Ver Gestión de Cobranza →', href: 'producto-cobranza.html' },
+                        WA_BUTTON,
+                        CAL_BUTTON
+                    ]
+                };
+            }
+        },
+
+        // --- CRM CORPORATIVO & AUTOMATIZACIÓN ---
+        {
+            id: 'crm_general',
+            topic: 'crm',
+            patterns: [
+                [/\b(crm|pipeline|embudo|embudos|funnel|leads|prospectos|omnicanal|bandeja unificada|email marketing|automatizacion comercial|equipo de ventas|seguimiento de clientes|chatbot para mi empresa)\b/, 13]
+            ],
+            reply: q => {
+                if (/(precio|cuanto cuesta|costo|plan|cotiz)/.test(q)) {
+                    return {
+                        text: `${namePrefix()}el CRM Corporativo se cotiza según la cantidad de usuarios comerciales y canales integrados. Escríbanos por WhatsApp al ${WA_PHONE_DISPLAY} para sacar su cita y armar su propuesta.`,
+                        links: [WA_BUTTON, { label: 'Ver CRM Corporativo →', href: 'producto-crm.html' }]
+                    };
+                }
+                return {
+                    text: `${namePrefix()}el CRM Corporativo de Ensing centraliza oportunidades de venta, bandeja omnicanal (WhatsApp, Instagram, Facebook y web), chatbots de calificación 24/7, email marketing, agendas y reportes directivos en tiempo real.`,
+                    links: [
+                        { label: 'Ver CRM Corporativo →', href: 'producto-crm.html' },
+                        { label: 'Ingresar al CRM ↗', href: 'https://crm.ensing.lat/', external: true },
+                        WA_BUTTON
+                    ]
+                };
+            }
+        },
+
+        // --- OTHER BUSINESS VERTICALS (Ferreterías, Farmacias, Inmobiliarias, etc.) ---
+        {
+            id: 'other_industries',
+            patterns: [
+                [/\b(ferreteria|farmacia|distribuidora|mayorista|repuestos|papeleria|licoreria|panaderia|restaurante|cafeteria)\b/, 13],
+                [/\b(inmobiliaria|bienes raices|concesionario|vehiculos|colegio|instituto|academia|universidad|gimnasio|spa|peluqueria|estetica|agencia|constructora|logistica|transporte)\b/, 13]
+            ],
+            reply: q => {
+                if (/(ferreteria|farmacia|distribuidora|mayorista|repuestos|papeleria|licoreria|panaderia)/.test(q)) {
+                    chatState.lastTopic = 'minimarket';
+                    return {
+                        text: `${namePrefix()}sí, nuestro sistema de Punto de Venta (POS) e Inventario se adapta perfectamente a ferreterías, farmacias, distribuidoras y comercios minoristas/mayoristas, controlando miles de ítems, lotes, proveedores y facturación.`,
+                        links: [
+                            { label: 'Ver sistema POS e Inventario →', href: 'producto-minimarkets.html' },
+                            WA_BUTTON
+                        ]
+                    };
+                }
+                chatState.lastTopic = 'crm';
+                return {
+                    text: `${namePrefix()}sí, implementamos nuestro CRM Corporativo, agendamiento, turnero y módulo de cobranza en inmobiliarias, instituciones educativas, concesionarios, gimnasios y empresas de servicios, adaptando las etapas y flujos a su giro de negocio.`,
+                    links: [
+                        { label: 'Ver CRM Corporativo →', href: 'producto-crm.html' },
+                        WA_BUTTON
+                    ]
+                };
+            }
+        },
+
+        // --- PRICING, PAYMENTS, CONTRACTS & OBJECTIONS ---
+        {
+            id: 'pricing_plans',
+            patterns: [
+                [/\b(cuanto cuesta|precio|precios|costo|costos|tarifa|tarifas|planes|mensualidad|anualidad|inversion|cotizacion|cotizar|presupuesto|paquetes)\b/, 13]
+            ],
+            reply: () => {
+                const topicContext = chatState.lastTopic
+                    ? ` para ${TOPIC_META[chatState.lastTopic].label}`
+                    : '';
+                return {
+                    text: `${namePrefix()}manejamos planes escalables${topicContext} según los módulos que necesite, número de usuarios y sucursales, evitando que pague por funciones que no utiliza. En una breve cita evaluamos su negocio y le entregamos la cotización exacta.`,
+                    links: [WA_BUTTON, CAL_BUTTON]
+                };
+            }
+        },
+        {
+            id: 'payment_methods_billing',
+            patterns: [
+                [/\b(formas de pago|metodos de pago|como se paga|tarjeta de credito|transferencia bancaria|entregan factura|dan factura|pago mensual|pago anual|descuento)\b/, 14]
+            ],
+            reply: () => ({
+                text: `${namePrefix()}aceptamos transferencias bancarias y pagos con tarjeta en modalidades mensuales o anuales (con condiciones preferenciales en planes anuales o multi-sucursal), emitiendo su respectiva factura corporativa.`,
+                links: [WA_BUTTON, CAL_BUTTON]
+            })
+        },
+        {
+            id: 'free_trial_demo',
+            patterns: [
+                [/\b(prueba gratis|probar gratis|version gratuita|demo gratis|sin compromiso|puedo probarlo|ver como funciona)\b/, 14]
+            ],
+            reply: () => ({
+                text: `${namePrefix()}ofrecemos una demostración guiada gratuita y sin compromiso donde verá el sistema operando en vivo con ejemplos reales de su sector y resolveremos todas sus dudas antes de tomar cualquier decisión.`,
+                links: [WA_BUTTON, CAL_BUTTON]
+            })
+        },
+        {
+            id: 'contracts_permanence',
+            patterns: [
+                [/\b(contrato|permanencia|clausula|cancelar suscripcion|dar de baja|mis datos son mios|exportar mis datos|amarrado)\b/, 14]
+            ],
+            reply: () => ({
+                text: `${namePrefix()}trabajamos con acuerdos transparentes: la información de sus clientes, ventas o pólizas es 100% propiedad de su empresa y puede exportarse cuando lo requiera. Todos los detalles se revisan claramente en su propuesta.`,
                 links: [
-                    { label: 'Abrir hoja Cobranza →', href: 'producto-cobranza.html' },
-                    { label: 'Agendar demostración', href: 'calendario.html' }
+                    WA_BUTTON,
+                    { label: 'Términos de Servicio', href: 'terminos.html' }
                 ]
-            };
-        }
+            })
+        },
+        {
+            id: 'objections_excel_time_hard',
+            patterns: [
+                [/\b(uso excel|lo llevo en excel|cuaderno|es muy caro|no tengo tiempo|es dificil|complicado de usar|mi personal no sabe|ya tengo otro sistema|cambiar de sistema|consultar con mi socio|pensarlo)\b/, 15]
+            ],
+            reply: q => {
+                if (/(excel|cuaderno)/.test(q)) {
+                    return {
+                        text: `${namePrefix()}pasar de Excel o cuadernos a Ensing le ahorra más de 40 horas semanales, evita pérdidas de inventario, olvidos en renovaciones o cobros y le permite importar su base actual de Excel sin empezar desde cero.`,
+                        links: [WA_BUTTON, CAL_BUTTON]
+                    };
+                }
+                if (/(dificil|complicado|personal no sabe)/.test(q)) {
+                    return {
+                        text: `${namePrefix()}la interfaz de Ensing es sumamente intuitiva y práctica; además incluimos capacitación paso a paso en español para su equipo operativo (cajeros, asesores, recepcionistas) hasta que dominen el sistema.`,
+                        links: [
+                            { label: 'Ver Metodología →', href: 'metodologia.html' },
+                            WA_BUTTON
+                        ]
+                    };
+                }
+                return {
+                    text: `${namePrefix()}lo entendemos perfectamente. Si ya usa otro software o desea evaluarlo junto a sus socios, podemos agendar una demostración ejecutiva de 30 minutos para comparar beneficios concretos y migración ordenada sin compromiso.`,
+                    links: [WA_BUTTON, CAL_BUTTON]
+                };
+            }
+        },
 
-        // 4. CRM Corporativo
-        if (/(crm|venta|vender|lead|prospecto|embudo|funnel|pipeline|chatbot|email marketing|correo masivo|comercial|omnicanal)/.test(q)) {
-            chatState.lastTopic = 'crm';
-            return {
-                text: `${namePrefix()}el CRM Corporativo de Ensing centraliza su embudo de ventas, bandeja omnicanal (WhatsApp, Meta y web), chatbots de calificación, email marketing, calendarios y reportes gerenciales para reducir tiempos de respuesta a menos de 2 minutos.`,
+        // --- IMPLEMENTATION, MIGRATION, HARDWARE, INTERNET & SECURITY ---
+        {
+            id: 'implementation_migration',
+            patterns: [
+                [/\b(cuanto tiempo toma|cuanto demora|cuanto tarda|implementacion|puesta en marcha|migrar datos|importar excel|subir productos|subir clientes|capacitacion|entrenamiento|metodologia|fases)\b/, 13]
+            ],
+            reply: () => ({
+                text: `${namePrefix()}desplegamos el sistema en 3 fases sin frenar su negocio: Semana 1 diagnóstico y carga/migración de sus datos (Excel/CSV), Semanas 2–3 configuración e integraciones, y Fase 3 capacitación práctica con soporte continuo en español.`,
                 links: [
-                    { label: 'Abrir hoja CRM →', href: 'producto-crm.html' },
-                    { label: 'Agendar demo', href: 'calendario.html' }
+                    { label: 'Ver Metodología →', href: 'metodologia.html' },
+                    WA_BUTTON
                 ]
-            };
-        }
-
-        // 5. Precios / Cotizaciones / Planes (context-aware)
-        if (/(precio|costo|cuesta|valor|plan|planes|cotiz|tarifa|mensual|anual|inversion|presupuesto|gratis|prueba|demo gratis|descuento)/.test(q)) {
-            const topicText = chatState.lastTopic
-                ? `para el sistema de ${TOPIC_META[chatState.lastTopic].label} `
-                : '';
-            return {
-                text: `${namePrefix()}la inversión ${topicText}se cotiza de acuerdo con los módulos seleccionados, cantidad de usuarios y número de sucursales. En una sesión ejecutiva de 30 minutos evaluamos su operación y le entregamos una propuesta formal a medida.`,
+            })
+        },
+        {
+            id: 'hardware_devices_cloud',
+            patterns: [
+                [/\b(que equipos necesito|requisitos tecnicos|computadora|laptop|mac|tablet|ipad|android|iphone|impresora|lector|es en la nube|instalar programa|desde casa|de viaje|remoto)\b/, 13]
+            ],
+            reply: () => ({
+                text: `${namePrefix()}nuestros sistemas operan 100% en la nube: funcionan en cualquier computadora (Windows/Mac), laptop, tablet o celular, y son compatibles con lectores de códigos de barras e impresoras térmicas estándar. Usted puede supervisar su negocio en tiempo real desde cualquier lugar.`,
                 links: [
-                    { label: 'Agendar evaluación y cotización →', href: 'calendario.html' }
+                    { label: 'Especificaciones B2B →', href: 'gobernanza.html' },
+                    WA_BUTTON
                 ]
-            };
-        }
-
-        // 6. Integraciones / API / Canales
-        if (/(integracion|integrar|conectar|api|webhook|whatsapp|meta|facebook|instagram|google|calendly|contabilidad|erp|excel)/.test(q)) {
-            return {
-                text: `${namePrefix()}contamos con conectores nativos para WhatsApp Business, Meta (Facebook e Instagram), Google Workspace, Calendly y POS, además de API REST y webhooks para enlazar sistemas contables o migrar bases desde Excel.`,
-                links: [
-                    { label: 'Ver Arquitectura e Integraciones →', href: 'arquitectura.html' },
-                    { label: 'Consultar integración', href: 'calendario.html' }
-                ]
-            };
-        }
-
-        // 7. Seguridad / Nube / Privacidad / Roles
-        if (/(seguridad|seguro|cifrado|ssl|nube|cloud|servidor|respaldo|backup|rol|permiso|usuario|auditoria|privacidad|datos|gobernanza)/.test(q)) {
-            return {
-                text: `${namePrefix()}toda nuestra infraestructura opera en la nube con cifrado SSL/TLS, respaldos automáticos periódicos, control granular de permisos por cargo/sucursal y bitácora auditable de cada operación.`,
+            })
+        },
+        {
+            id: 'internet_uptime_security',
+            patterns: [
+                [/\b(seguridad|cifrado|ssl|hackeo|respaldo|respaldos|backup|backups|se pierde la informacion|roles|permisos|auditoria|privacidad|proteccion de datos|gobernanza|si se va el internet|disponibilidad)\b/, 13]
+            ],
+            reply: () => ({
+                text: `${namePrefix()}su información está protegida en servidores en la nube con cifrado SSL/TLS, respaldos automáticos continuos, bitácora auditable de movimientos y permisos estrictos por rol (por ejemplo, restringiendo anulaciones o descuentos no autorizados).`,
                 links: [
                     { label: 'Ver Gobernanza y Seguridad →', href: 'gobernanza.html' },
                     { label: 'Política de Privacidad', href: 'privacidad.html' }
                 ]
-            };
-        }
-
-        // 8. Implementación / Tiempos / Capacitación / Migración
-        if (/(implementa|tiempo|demora|tarda|cuanto toma|migra|capacitacion|entrenamiento|metodologia|fase|instala|arranca)/.test(q)) {
-            return {
-                text: `${namePrefix()}la implementación se ejecuta en 3 fases: Diagnóstico en la semana 1, configuración e integraciones en las semanas 2 y 3, y capacitación formal con acompañamiento continuo, todo sin detener su operación diaria.`,
+            })
+        },
+        {
+            id: 'integrations_api',
+            patterns: [
+                [/\b(integracion|integraciones|integrar|conectar|api|webhook|webhooks|meta ads|facebook|instagram|google workspace|calendly|erp|sistema contable)\b/, 13]
+            ],
+            reply: () => ({
+                text: `${namePrefix()}integramos de forma nativa WhatsApp Business, Meta (Facebook e Instagram), Google Workspace, Calendly y módulos POS, además de contar con API REST y webhooks para conectar sistemas contables o desarrollos propios.`,
                 links: [
-                    { label: 'Ver Metodología →', href: 'metodologia.html' },
-                    { label: 'Planificar despliegue', href: 'calendario.html' }
+                    { label: 'Ver Arquitectura →', href: 'arquitectura.html' },
+                    WA_BUTTON
                 ]
-            };
-        }
+            })
+        },
 
-        // 9. Requisitos técnicos / Dispositivos
-        if (/(computadora|pc|celular|telefono|movil|tablet|internet|equipo|requisito|instalar|navegador|descargar)/.test(q)) {
-            return {
-                text: `${namePrefix()}al ser una plataforma en la nube, funciona desde cualquier computadora, tablet o celular con conexión a internet y navegador moderno, sin necesidad de servidores propios ni instalaciones complejas.`,
+        // --- COMPANY, LOCATION, HOURS & RECOMMENDATION ---
+        {
+            id: 'location_coverage_hours',
+            patterns: [
+                [/\b(donde estan|donde quedan|ubicacion|ciudad|quito|guayaquil|cuenca|ambato|manta|machala|loja|ibarra|santo domingo|ecuador|colombia|peru|mexico|chile|latam|latinoamerica|pais|oficina|horario de atencion|horarios)\b/, 13]
+            ],
+            reply: () => ({
+                text: `${namePrefix()}operamos en todo Ecuador (Quito, Guayaquil, Cuenca, Ambato, Manta y todas las provincias) y Latinoamérica con implementación asistida en línea y soporte directo en español. Puede contactarnos ahora mismo al ${WA_PHONE_DISPLAY}.`,
+                links: [WA_BUTTON, CAL_BUTTON]
+            })
+        },
+        {
+            id: 'about_ensing_recommend',
+            patterns: [
+                [/\b(que es ensing|quienes son|que hacen|que ofrecen|cuales son sus productos|todos los sistemas|que me recomiendas|cual me conviene|ayudame a elegir|tengo un negocio|tengo una empresa)\b/, 12]
+            ],
+            reply: () => ({
+                text: `${namePrefix()}en Ensing desarrollamos e implementamos sistemas empresariales listos para operar: 1) Turnero para Clínicas, 2) Sistema POS e Inventario para Markets y Minimarkets, 3) Sistema para Aseguradoras y Brokers, 4) Gestión de Cobranza y 5) CRM para equipos comerciales y Tiendas de Ropa. ¿A qué se dedica su negocio?`,
                 links: [
-                    { label: 'Ver Especificaciones →', href: 'gobernanza.html' }
+                    { label: 'Explorar Sectores →', href: 'sectores.html' },
+                    WA_BUTTON
                 ]
-            };
-        }
-
-        // 10. Soporte / Horarios / Idioma / Asesor humano
-        if (/(soporte|ayuda tecnica|asesor|humano|persona|hablar con alguien|llamar|telefono|numero|horario|espanol|atencion)/.test(q)) {
-            return {
-                text: `${namePrefix()}todo nuestro equipo de implementación y soporte técnico atiende directamente en español. Puede agendar una reunión ejecutiva en el horario que prefiera o escribir directamente a nuestro canal de soporte.`,
+            })
+        },
+        {
+            id: 'reports_export_accounting',
+            patterns: [
+                [/\b(exportar a excel|descargar excel|reportes en pdf|contador|contadora|declaracion|reportes de ventas|utilidad|ganancias|rentabilidad|estadisticas|dashboard|tablero)\b/, 14]
+            ],
+            reply: () => ({
+                text: `${namePrefix()}todos nuestros sistemas incluyen paneles gerenciales en tiempo real y permiten exportar reportes detallados (ventas, impuestos, comisiones, cartera e inventario) listos para gerencia o para su contador.`,
                 links: [
-                    { label: 'Agendar reunión con asesor →', href: 'calendario.html' },
-                    { label: 'Soporte WhatsApp', href: 'https://wa.me/593969930639', external: true }
+                    { label: 'Ver Arquitectura y Analítica →', href: 'arquitectura.html' },
+                    WA_BUTTON
                 ]
-            };
-        }
-
-        // 11. Agendar demostración / Cita / Reunión
-        if (/(agendar|demo|demostracion|reunion|llamada|cita|zoom|meet|calendario|reservar|ver el sistema)/.test(q)) {
-            return {
-                text: `${namePrefix()}con gusto. Puede elegir la fecha y hora que mejor se adapten a su agenda en nuestro calendario en línea; la sesión ejecutiva dura 30 minutos y revisamos el sistema en vivo.`,
+            })
+        },
+        {
+            id: 'ads_tiktok_landing_ai',
+            patterns: [
+                [/\b(tiktok|anuncios|publicidad|campanas|landing page|paginas web|formularios web|captar clientes|respuestas automaticas|ia|automatizar whatsapp)\b/, 14]
+            ],
+            reply: () => ({
+                text: `${namePrefix()}conectamos sus campañas de Facebook, Instagram, TikTok y páginas web directo al CRM de Ensing: apenas un prospecto escribe o llena un formulario, recibe respuesta automática inmediata y se asigna a un asesor.`,
                 links: [
-                    { label: 'Abrir calendario de citas →', href: 'calendario.html' }
+                    { label: 'Ver CRM y Automatización →', href: 'producto-crm.html' },
+                    WA_BUTTON
                 ]
-            };
-        }
-
-        // 12. Quién es Ensing / Empresa / Ubicación / Qué ofrecen
-        if (/(que es ensing|quienes son|que hacen|que ofrecen|que sistemas|productos|servicios|donde estan|ubicacion|pais|ecuador|latam)/.test(q)) {
-            return {
-                text: `${namePrefix()}Ensing desarrolla e implementa infraestructura tecnológica empresarial en Ecuador y Latinoamérica. Ofrecemos cuatro soluciones principales: Aseguradoras y Brokers, Minimarkets y Markets (POS), Gestión de Cobranza y CRM Corporativo.`,
+            })
+        },
+        {
+            id: 'capacity_limits_updates',
+            patterns: [
+                [/\b(cuantos productos soporta|limite de clientes|limite de polizas|ilimitado|actualizaciones|mantenimiento|cobran por actualizar|garantia|sla de soporte)\b/, 14]
+            ],
+            reply: () => ({
+                text: `${namePrefix()}la infraestructura de Ensing está preparada para manejar miles de productos, clientes, turnos o pólizas con alta velocidad, e incluye actualizaciones continuas de seguridad y mejoras sin interrumpir su trabajo.`,
                 links: [
-                    { label: 'Ver todos los Sectores →', href: 'sectores.html' },
-                    { label: 'Agendar demostración', href: 'calendario.html' }
+                    { label: 'Ver Especificaciones →', href: 'gobernanza.html' },
+                    WA_BUTTON
                 ]
-            };
-        }
-
-        // 13. Identidad del asistente
-        if (/(quien eres|eres un bot|eres humano|eres ia|inteligencia artificial|como funcionas)/.test(q)) {
-            return {
-                text: `Soy el asistente virtual corporativo de Ensing. Estoy aquí para orientarle al instante sobre nuestros sistemas, tiempos de implementación e integraciones, y conectarle con un asesor humano cuando lo desee.`,
+            })
+        },
+        {
+            id: 'urgency_fast_start',
+            patterns: [
+                [/\b(urgente|lo necesito hoy|para esta semana|empezar ya|arrancar hoy|inmediato|lo antes posible|cuando podemos empezar)\b/, 16]
+            ],
+            reply: () => ({
+                text: `${namePrefix()}podemos iniciar de inmediato. Escríbanos ahora mismo por WhatsApp al ${WA_PHONE_DISPLAY} para priorizar su diagnóstico hoy y habilitar su entorno operativo en el menor tiempo posible.`,
+                links: [WA_BUTTON, CAL_BUTTON]
+            })
+        },
+        {
+            id: 'difference_comparison',
+            patterns: [
+                [/\b(diferencia entre|cual es la diferencia|comparar|versus|vs|mejor que otros|por que elegir ensing|ventajas de ensing)\b/, 15]
+            ],
+            reply: () => ({
+                text: `${namePrefix()}a diferencia de softwares genéricos sin acompañamiento, Ensing le ofrece sistemas especializados por industria, soporte directo en español, implementación guiada y automatización conectada a WhatsApp y correo.`,
                 links: [
-                    { label: 'Hablar con un asesor →', href: 'calendario.html' }
+                    { label: 'Explorar Sectores →', href: 'sectores.html' },
+                    WA_BUTTON
                 ]
+            })
+        },
+        {
+            id: 'alliances_jobs_other',
+            patterns: [
+                [/\b(alianza|ser distribuidor|revender|comision por referir|socio comercial|trabajar con ustedes|empleo|vacante|curriculum)\b/, 15]
+            ],
+            reply: () => ({
+                text: `${namePrefix()}para propuestas de alianzas comerciales, referidos corporativos o contacto institucional, escríbanos directamente a nuestro canal oficial en WhatsApp al ${WA_PHONE_DISPLAY}.`,
+                links: [WA_BUTTON]
+            })
+        },
+        {
+            id: 'bot_identity',
+            patterns: [
+                [/\b(quien eres|que eres|eres un bot|eres robot|eres humano|eres una persona|inteligencia artificial|eres ia|como te llamas)\b/, 15]
+            ],
+            reply: () => ({
+                text: `Soy el Asistente Virtual Corporativo de Ensing. Puedo responder sus dudas técnicas y comerciales las 24 horas o comunicarle directamente con un asesor humano en WhatsApp al ${WA_PHONE_DISPLAY}.`,
+                links: [WA_BUTTON, CAL_BUTTON]
+            })
+        }
+    ];
+
+    const getBotReply = rawText => {
+        const q = normalize(rawText);
+        chatState.turns += 1;
+
+        // 1. Detect user's name if introduced
+        const detectedName = extractName(rawText);
+        if (detectedName) {
+            chatState.userName = detectedName;
+            const words = q.split(' ').length;
+            if (words <= 5 && !detectTopicInQuery(q) && !/(precio|cuesta|demo|cita|whatsapp|acceder)/.test(q)) {
+                return {
+                    text: `Mucho gusto, ${chatState.userName}. Cuénteme, ¿a qué sector pertenece su negocio o qué sistema le gustaría conocer? (Clínicas, Minimarkets, Aseguradoras/Brokers, Tiendas de Ropa, Cobranza o CRM).`,
+                    links: [
+                        { label: 'Ver Sectores →', href: 'sectores.html' },
+                        WA_BUTTON
+                    ]
+                };
+            }
+        }
+
+        // 2. Track mentioned business topic in conversation state
+        const mentionedTopic = detectTopicInQuery(q);
+        if (mentionedTopic) {
+            chatState.lastTopic = mentionedTopic;
+        }
+
+        // 3. Score all Knowledge Base intents
+        let bestIntent = null;
+        let bestScore = 0;
+
+        for (const intent of INTENTS) {
+            if (intent.exclude && intent.exclude.test(q)) continue;
+            let score = 0;
+            for (const [regex, weight] of intent.patterns) {
+                if (regex.test(q)) {
+                    score += weight;
+                }
+            }
+            if (score > bestScore) {
+                bestScore = score;
+                bestIntent = intent;
+            }
+        }
+
+        if (bestIntent && bestScore >= 6) {
+            if (bestIntent.topic) chatState.lastTopic = bestIntent.topic;
+            chatState.lastIntentId = bestIntent.id;
+            return bestIntent.reply(q);
+        }
+
+        // 4. Natural Human Conversation: Greetings, Small Talk, Confirmations, Thanks, Goodbyes
+        if (/(como estas|que tal estas|como te va|todo bien|hay alguien)/.test(q)) {
+            return {
+                text: `Todo excelente por aquí${chatState.userName ? ', ' + chatState.userName : ''}, listo para ayudarle. ¿Sobre qué sistema o proceso de su empresa desea consultar hoy?`,
+                links: [{ label: 'Ver Sectores →', href: 'sectores.html' }, WA_BUTTON]
             };
         }
 
-        // 14. Saludos y cortesía
         if (/(buenos dias|buen dia)/.test(q)) {
             return {
-                text: `Buenos días${chatState.userName ? ', ' + chatState.userName : ''}. ¿En qué podemos apoyar hoy a su empresa? Podemos revisar soluciones para aseguradoras y brokers, minimarkets, cobranza o CRM.`,
-                links: [{ label: 'Explorar Sectores →', href: 'sectores.html' }]
+                text: `Buenos días${chatState.userName ? ', ' + chatState.userName : ''}. Bienvenido a Ensing. ¿En qué podemos apoyar hoy a su empresa?`,
+                links: [{ label: 'Explorar Sectores →', href: 'sectores.html' }, WA_BUTTON]
             };
         }
 
-        if (/(buenas tardes)/.test(q)) {
+        if (/(buenas tardes|buena tarde)/.test(q)) {
             return {
-                text: `Buenas tardes${chatState.userName ? ', ' + chatState.userName : ''}. Con gusto le asesoro sobre nuestros sistemas empresariales. ¿Qué área desea optimizar en su organización?`,
-                links: [{ label: 'Explorar Sectores →', href: 'sectores.html' }]
+                text: `Buenas tardes${chatState.userName ? ', ' + chatState.userName : ''}. Con gusto le asesoro sobre nuestros sistemas empresariales o le ayudo a sacar una cita.`,
+                links: [WA_BUTTON, { label: 'Explorar Sectores →', href: 'sectores.html' }]
             };
         }
 
-        if (/(buenas noches)/.test(q)) {
+        if (/(buenas noches|buena noche)/.test(q)) {
             return {
-                text: `Buenas noches${chatState.userName ? ', ' + chatState.userName : ''}. Estoy disponible 24/7 para resolver sus dudas o ayudarle a reservar una demostración para mañana.`,
-                links: [{ label: 'Agendar demostración →', href: 'calendario.html' }]
+                text: `Buenas noches${chatState.userName ? ', ' + chatState.userName : ''}. Estoy activo 24/7 para resolver cualquier consulta o dejar agendada su cita para mañana.`,
+                links: [WA_BUTTON, CAL_BUTTON]
             };
         }
 
-        if (/^(hola|hey|buenas|saludos|que tal|como estas|como esta|todo bien|aloha)\b/.test(q)) {
+        if (/^(hola|hey|buenas|saludos|que tal|alo|aloha|epa)\b/.test(q)) {
             return {
                 text: pick([
-                    `Hola${chatState.userName ? ', ' + chatState.userName : ''}, bienvenido a Ensing. ¿Sobre qué sistema le gustaría recibir información hoy?`,
-                    `Hola${chatState.userName ? ', ' + chatState.userName : ''}, es un gusto saludarle. ¿Busca una solución para aseguradoras/brokers, minimarkets, cobranza o CRM comercial?`
+                    `Hola${chatState.userName ? ', ' + chatState.userName : ''}, bienvenido a Ensing. ¿Sobre qué sistema desea información hoy? (Clínicas, Minimarkets, Seguros/Brokers, Tiendas de Ropa, Cobranza o CRM).`,
+                    `Hola${chatState.userName ? ', ' + chatState.userName : ''}, es un gusto saludarle. ¿Desea conocer alguno de nuestros sistemas o sacar una cita de demostración?`
                 ]),
                 links: [
                     { label: 'Ver Sectores →', href: 'sectores.html' },
-                    { label: 'Agendar demo', href: 'calendario.html' }
+                    WA_BUTTON
                 ]
             };
         }
 
-        // 15. Agradecimientos y despedidas
-        if (/(gracias|muchas gracias|te agradezco|excelente|perfecto|genial|entendido|claro que si|super|buenisimo)/.test(q)) {
+        if (/(gracias|muchas gracias|mil gracias|agradezco|excelente|perfecto|genial|entendido|super|buenisimo|chevere|bacan)/.test(q)) {
             return {
                 text: pick([
-                    `Con mucho gusto${chatState.userName ? ', ' + chatState.userName : ''}. Si desea ver la plataforma en vivo o tiene otra consulta, aquí sigo disponible.`,
-                    `Es un placer ayudarle${chatState.userName ? ', ' + chatState.userName : ''}. Cuando guste puede agendar una sesión de 30 minutos con nuestro equipo.`
+                    `Con mucho gusto${chatState.userName ? ', ' + chatState.userName : ''}. Si desea sacar una cita por WhatsApp al ${WA_PHONE_DISPLAY} o tiene cualquier otra pregunta, aquí sigo atento.`,
+                    `Para servirle${chatState.userName ? ', ' + chatState.userName : ''}. Cuando guste podemos coordinar una demostración en vivo de 30 minutos.`
                 ]),
-                links: [{ label: 'Solicitar demostración →', href: 'calendario.html' }]
+                links: [WA_BUTTON, CAL_BUTTON]
             };
         }
 
-        if (/(adios|chao|hasta luego|nos vemos|bye|me voy|eso es todo|nada mas)/.test(q)) {
+        if (/(adios|chao|chau|hasta luego|hasta pronto|nos vemos|bye|eso es todo|nada mas|que tengas buen dia)/.test(q)) {
             return {
-                text: `Hasta pronto${chatState.userName ? ', ' + chatState.userName : ''}. Gracias por visitar Ensing; quedamos a su disposición cuando desee evaluar nuestros sistemas.`,
-                links: []
+                text: `Hasta pronto${chatState.userName ? ', ' + chatState.userName : ''}. Gracias por comunicarse con Ensing; recuerde que también puede escribirnos en cualquier momento al ${WA_PHONE_DISPLAY}.`,
+                links: [WA_BUTTON]
             };
         }
 
-        // 16. Respuestas afirmativas cortas con contexto
-        if (/^(si|sii|claro|dale|por favor|me interesa|quiero|ok|okay|listo|de acuerdo|ver mas)$/.test(q)) {
+        if (/^(si|claro|dale|por favor|me interesa|quiero|ok|okay|listo|de acuerdo|ver mas|cuentame mas|a ver|vamos)$/.test(q)) {
             if (chatState.lastTopic && TOPIC_META[chatState.lastTopic]) {
                 const t = TOPIC_META[chatState.lastTopic];
                 return {
-                    text: `Perfecto${chatState.userName ? ', ' + chatState.userName : ''}. Puede revisar el detalle completo de ${t.label} o agendar directamente una demostración en vivo.`,
+                    text: `Perfecto${chatState.userName ? ', ' + chatState.userName : ''}. Con ${t.label} usted obtiene ${t.shortDesc}. Puede abrir el sistema/detalle o sacar directamente una cita por WhatsApp:`,
                     links: [
-                        { label: `Abrir ${t.label} →`, href: t.href },
-                        { label: 'Agendar demostración', href: 'calendario.html' }
+                        WA_BUTTON,
+                        { label: `Ver ${t.label} →`, href: t.href },
+                        { label: 'Ingresar al portal ↗', href: t.portal, external: true }
                     ]
                 };
             }
             return {
-                text: `Excelente. Indíqueme qué área le interesa más (Aseguradoras y Brokers, Minimarkets y Markets, Cobranza o CRM) o agende directamente una demostración ejecutiva.`,
-                links: [
-                    { label: 'Ver Sectores →', href: 'sectores.html' },
-                    { label: 'Agendar demo', href: 'calendario.html' }
-                ]
+                text: `Excelente${chatState.userName ? ', ' + chatState.userName : ''}. Puede sacar su cita directamente por WhatsApp al ${WA_PHONE_DISPLAY} o indicarme el giro de su negocio para orientarle paso a paso.`,
+                links: [WA_BUTTON, CAL_BUTTON]
             };
         }
 
-        // 17. Respuestas negativas o exploración sin compromiso
-        if (/(solo estoy viendo|solo miro|despues|luego|no gracias|todavia no|no se|tengo duda)/.test(q)) {
+        if (/(solo estoy viendo|solo miro|despues|luego|no gracias|todavia no|no estoy seguro|tengo una duda|ayuda)/.test(q)) {
             return {
-                text: `Sin problema${chatState.userName ? ', ' + chatState.userName : ''}, tómese su tiempo para explorar la plataforma. Si en algún momento surge una duda sobre módulos, integraciones o tiempos, puede escribirme aquí mismo.`,
+                text: `Con total tranquilidad${chatState.userName ? ', ' + chatState.userName : ''}. Puede escribirme cualquier duda puntual sobre funciones, equipos, precios o implementación y le respondo enseguida.`,
                 links: [
-                    { label: 'Preguntas frecuentes →', href: 'faq.html' }
+                    { label: 'Preguntas frecuentes →', href: 'faq.html' },
+                    WA_BUTTON
                 ]
             };
         }
 
-        // 18. Fallback humano e inteligente
+        // 5. Contextual Smart Fallback (never leaves the user without an intelligent path forward)
+        if (chatState.lastTopic && TOPIC_META[chatState.lastTopic]) {
+            const t = TOPIC_META[chatState.lastTopic];
+            return {
+                text: `${namePrefix()}respecto a ${t.label}, podemos revisar ese requerimiento específico en vivo con un especialista. Escríbanos con un clic por WhatsApp al ${WA_PHONE_DISPLAY} o agende su cita en el calendario:`,
+                links: [
+                    WA_BUTTON,
+                    { label: `Ver hoja de ${t.label}`, href: t.href },
+                    CAL_BUTTON
+                ]
+            };
+        }
+
         return {
-            text: `${namePrefix()}comprendo su consulta. Para darle una respuesta exacta aplicada a la realidad de su empresa, puede indicarme si se trata de aseguradoras/brokers, minimarkets, cobranza o CRM, o bien programar una sesión directa de 30 minutos con un especialista.`,
+            text: `${namePrefix()}con gusto le ayudamos con esa consulta. Cuénteme a qué rubro pertenece su negocio (clínica, minimarket, aseguradora/broker, tienda de ropa, cobranza o ventas) o escríbanos directo por WhatsApp al ${WA_PHONE_DISPLAY} para atenderle personalmente:`,
             links: [
-                { label: 'Agendar demostración →', href: 'calendario.html' },
-                { label: 'Preguntas frecuentes', href: 'faq.html' },
-                { label: 'Asesor por WhatsApp', href: 'https://wa.me/593969930639', external: true }
+                WA_BUTTON,
+                CAL_BUTTON,
+                { label: 'Preguntas frecuentes', href: 'faq.html' }
             ]
         };
     };
@@ -713,7 +1234,7 @@ function initEnsingChatbot() {
         messagesEl.appendChild(typingEl);
         messagesEl.scrollTop = messagesEl.scrollHeight;
 
-        const delay = Math.min(750, Math.max(320, clean.length * 14));
+        const delay = Math.min(700, Math.max(300, clean.length * 12));
         setTimeout(() => {
             typingEl.remove();
             const reply = getBotReply(clean);
@@ -724,7 +1245,7 @@ function initEnsingChatbot() {
     // Initial welcome message
     appendMessage(
         'bot',
-        'Hola, bienvenido a Ensing. Soy su asistente virtual corporativo. Puedo orientarle sobre sistemas para aseguradoras y brokers, minimarkets y markets, cobranza, CRM, integraciones o agendar una demostración. ¿En qué le puedo ayudar?'
+        `Hola, bienvenido a Ensing. Soy su asistente virtual corporativo. Puedo responder cualquier consulta sobre nuestros sistemas (Clínicas, Minimarkets, Aseguradoras y Brokers, Tiendas de Ropa, Cobranza y CRM), precios, equipos o ayudarle a sacar una cita al ${WA_PHONE_DISPLAY}. ¿En qué le puedo ayudar?`
     );
 
     const togglePanel = forceState => {
