@@ -959,10 +959,40 @@ function initEnsingChatbot() {
         {
             id: 'location_coverage_hours',
             patterns: [
-                [/\b(donde estan|donde quedan|ubicacion|ciudad|quito|guayaquil|cuenca|ambato|manta|machala|loja|ibarra|santo domingo|ecuador|colombia|peru|mexico|chile|latam|latinoamerica|pais|oficina|horario de atencion|horarios)\b/, 13]
+                [/\b(donde estan|donde quedan|ubicacion|ubicaciones|direccion|direcciones|matriz|sucursal|sucursales|oficina|oficinas|quito|carolina|esmerald|guayaquil|esteros|25 de julio|san gabriel|carchi|garcia moreno|rocafuerte|sociedad obrera|ciudad|ecuador|pais|horario de atencion|horarios)\b/, 15]
+            ],
+            reply: q => {
+                if (/(quito|carolina|esmerald|matriz)/.test(q) && !/(guayaquil|san gabriel)/.test(q)) {
+                    return {
+                        text: `${namePrefix()}nuestra Matriz Quito está ubicada frente al parque La Carolina, Edificio Esmerald, Piso 5, Oficinas 514 a 518. Puede agendar su visita o consulta al ${WA_PHONE_DISPLAY}.`,
+                        links: [WA_BUTTON, CAL_BUTTON]
+                    };
+                }
+                if (/(guayaquil|esteros|25 de julio|registro civil)/.test(q) && !/(quito|san gabriel)/.test(q)) {
+                    return {
+                        text: `${namePrefix()}nuestra Sucursal Guayaquil está ubicada en el sector Los Esteros, Avenida 25 de Julio, frente al Registro Civil. Puede coordinar su atención al ${WA_PHONE_DISPLAY}.`,
+                        links: [WA_BUTTON, CAL_BUTTON]
+                    };
+                }
+                if (/(san gabriel|carchi|garcia moreno|rocafuerte|sociedad obrera)/.test(q)) {
+                    return {
+                        text: `${namePrefix()}próximamente inauguraremos nuestra nueva sucursal en San Gabriel, Carchi, en la Calle García Moreno y Rocafuerte (frente a la Sociedad Obrera). Para más información escríbanos al ${WA_PHONE_DISPLAY}.`,
+                        links: [WA_BUTTON, CAL_BUTTON]
+                    };
+                }
+                return {
+                    text: `${namePrefix()}nuestras ubicaciones oficiales en Ecuador son: 1) Matriz Quito: Edificio Esmerald, Piso 5, Oficinas 514 a 518 (frente al parque La Carolina). 2) Sucursal Guayaquil: Sector Los Esteros, Av. 25 de Julio (frente al Registro Civil). 3) Próxima apertura en San Gabriel, Carchi: Calle García Moreno y Rocafuerte (frente a la Sociedad Obrera).`,
+                    links: [WA_BUTTON, CAL_BUTTON]
+                };
+            }
+        },
+        {
+            id: 'telecom_materials',
+            patterns: [
+                [/\b(telecomunicaciones|materiales de telecomunicaciones|fibra optica|redes|cableado|equipos de telecom)\b/, 14]
             ],
             reply: () => ({
-                text: `${namePrefix()}operamos en todo Ecuador (Quito, Guayaquil, Cuenca, Ambato, Manta y todas las provincias) y Latinoamérica con implementación asistida en línea y soporte directo en español. Puede contactarnos ahora mismo al ${WA_PHONE_DISPLAY}.`,
+                text: `${namePrefix()}además de desarrollo de software y soluciones tecnológicas empresariales, en Ensing también ofrecemos materiales de telecomunicaciones con cobertura en Ecuador. Escríbanos al ${WA_PHONE_DISPLAY} para cotizar sus requerimientos.`,
                 links: [WA_BUTTON, CAL_BUTTON]
             })
         },

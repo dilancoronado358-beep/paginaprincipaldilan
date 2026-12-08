@@ -1905,6 +1905,129 @@ img {
     color: var(--text-primary);
 }
 
+/* Official Locations Directory inside Footer (Executive Minimalist) */
+.footer-locations {
+    padding: 2.75rem 0 2.25rem;
+    border-bottom: 1px solid var(--border-subtle);
+}
+
+.footer-locations-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-bottom: 2rem;
+}
+
+.footer-locations-title {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.16em;
+    color: var(--text-primary);
+}
+
+.footer-locations-tagline {
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--text-muted);
+}
+
+.footer-locations-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2.5rem;
+}
+
+.footer-location-card {
+    padding-left: 1.25rem;
+    border-left: 1px solid var(--border-subtle);
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    transition: border-color var(--transition);
+}
+
+.footer-location-card:hover {
+    border-left-color: var(--accent);
+}
+
+.footer-location-head {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    margin-bottom: 0.25rem;
+}
+
+.footer-location-card h5 {
+    font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    letter-spacing: -0.015em;
+}
+
+.footer-location-badge {
+    font-family: var(--mono);
+    font-size: 0.64rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--accent);
+    padding: 0.14rem 0.45rem;
+    background-color: var(--accent-soft);
+    border: 1px solid var(--accent-border);
+    border-radius: 2px;
+}
+
+.footer-location-badge.upcoming {
+    color: var(--text-secondary);
+    background-color: rgba(255, 255, 255, 0.04);
+    border-color: var(--border-subtle);
+}
+
+.footer-location-address {
+    font-size: 0.84rem;
+    color: var(--text-secondary);
+    line-height: 1.65;
+}
+
+.footer-location-ref {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    line-height: 1.5;
+}
+
+.footer-locations-note {
+    margin-top: 2rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.05);
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem 2rem;
+}
+
+.footer-locations-note strong {
+    color: var(--text-secondary);
+    font-weight: 500;
+    letter-spacing: 0.01em;
+}
+
+@media (max-width: 960px) {
+    .footer-locations-grid {
+        grid-template-columns: 1fr;
+        gap: 1.75rem;
+    }
+}
+
 .footer-bottom {
     display: flex;
     justify-content: space-between;
